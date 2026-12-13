@@ -14,7 +14,18 @@ export const GENERATED_CONFIG_PREFIX = ".wrangler.contact-binding.";
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 export const projectRoot = resolve(scriptDirectory, "..");
-const sourceConfigPath = join(projectRoot, "wrangler.jsonc");
+export const astroServerDirectory = join(projectRoot, "dist", "server");
+export const astroGeneratedConfigPath = join(
+  astroServerDirectory,
+  "wrangler.json"
+);
+export const wranglerCliPath = join(
+  projectRoot,
+  "node_modules",
+  "wrangler",
+  "bin",
+  "wrangler.js"
+);
 let activeChild = null;
 
 function stripJsonComments(source) {
@@ -147,10 +158,10 @@ export function createRestrictedConfig(baseConfig, destination) {
     throw new Error(`${DESTINATION_ENV_NAME} is not a valid email address.`);
   }
   if (!baseConfig || typeof baseConfig !== "object" || Array.isArray(baseConfig)) {
-    throw new Error("wrangler.jsonc must contain an object.");
+    throw new Error("Astro's generated Wrangler config must contain an object.");
   }
   if (!Array.isArray(baseConfig.send_email)) {
-    throw new Error("wrangler.jsonc does not define the CONTACT_EMAIL binding.");
+    throw new Error("Astro's generated Wrangler config does not define CONTACT_EMAIL.");
   }
 
   const config = structuredClone(baseConfig);
@@ -159,7 +170,9 @@ export function createRestrictedConfig(baseConfig, destination) {
   );
 
   if (matchingBindings.length !== 1) {
-    throw new Error("wrangler.jsonc must define exactly one CONTACT_EMAIL binding.");
+    throw new Error(
+      "Astro's generated Wrangler config must define exactly one CONTACT_EMAIL binding."
+    );
   }
 
   const contactBinding = matchingBindings[0];
@@ -176,9 +189,46 @@ export function createRestrictedConfig(baseConfig, destination) {
   return config;
 }
 
-export function getWranglerArguments(configPath) {
-  return [
-    "wrangler",
+export function validateAstroGeneratedConfig(config) {
+  if (!config || typeof config !== "object" || Array.isArray(config)) {
+    throw new Error("Astro's generated Wrangler config must contain an object.");
+  }
+  if (
+    typeof config.main !== "string" ||
+    config.main.length === 0 ||
+    config.main.startsWith("@astrojs/")
+  ) {
+    throw new Error("Astro's generated Worker entry point is missing or unresolved.");
+  }
+
+  const requiredBindings = [
+    [config.assets?.binding === "ASSETS", "ASSETS"],
+    [
+      Array.isArray(config.kv_namespaces) &&
+        config.kv_namespaces.some(({ binding }) => binding === "SESSION"),
+      "SESSION"
+    ],
+    [config.images?.binding === "IMAGES", "IMAGES"],
+    [
+      Array.isArray(config.ratelimits) &&
+        config.ratelimits.some(({ name }) => name === "CONTACT_RATE_LIMITER"),
+      "CONTACT_RATE_LIMITER"
+    ]
+  ];
+  const missing = requiredBindings
+    .filter(([present]) => !present)
+    .map(([, name]) => name);
+  if (missing.length > 0) {
+    throw new Error(
+      `Astro's generated Wrangler config is missing required bindings: ${missing.join(
+        ", "
+      )}.`
+    );
+  }
+}
+
+export function getWranglerArguments(configPath, { dryRun = false } = {}) {
+  const argumentsList = [
     "versions",
     "upload",
     "--preview-alias",
@@ -187,6 +237,8 @@ export function getWranglerArguments(configPath) {
     "--config",
     configPath
   ];
+  if (dryRun) argumentsList.push("--dry-run");
+  return argumentsList;
 }
 
 function redact(text, destination) {
@@ -197,17 +249,20 @@ function redact(text, destination) {
     .join("[REDACTED]");
 }
 
-async function runWrangler(configPath, destination) {
-  const command = process.platform === "win32" ? "npx.cmd" : "npx";
+async function runWrangler(configPath, destination, { dryRun = false } = {}) {
   const childEnvironment = { ...process.env };
   delete childEnvironment[DESTINATION_ENV_NAME];
 
-  const child = spawn(command, getWranglerArguments(configPath), {
-    cwd: projectRoot,
-    env: childEnvironment,
-    stdio: ["ignore", "pipe", "pipe"],
-    windowsHide: true
-  });
+  const child = spawn(
+    process.execPath,
+    [wranglerCliPath, ...getWranglerArguments(configPath, { dryRun })],
+    {
+      cwd: projectRoot,
+      env: childEnvironment,
+      stdio: ["ignore", "pipe", "pipe"],
+      windowsHide: true
+    }
+  );
   activeChild = child;
 
   let stdout = "";
@@ -238,11 +293,29 @@ async function runWrangler(configPath, destination) {
   }
 }
 
-export async function createTemporaryConfig(destination) {
-  const source = await readFile(sourceConfigPath, "utf8");
-  const config = createRestrictedConfig(parseJsonc(source), destination);
+export async function createTemporaryConfig(
+  destination,
+  {
+    sourceConfigPath = astroGeneratedConfigPath,
+    outputDirectory = dirname(sourceConfigPath)
+  } = {}
+) {
+  let source;
+  try {
+    source = await readFile(sourceConfigPath, "utf8");
+  } catch (error) {
+    if (error?.code === "ENOENT") {
+      throw new Error(
+        "Astro's generated dist/server/wrangler.json was not found; run npm run build first."
+      );
+    }
+    throw error;
+  }
+  const baseConfig = parseJsonc(source);
+  validateAstroGeneratedConfig(baseConfig);
+  const config = createRestrictedConfig(baseConfig, destination);
   const temporaryPath = join(
-    projectRoot,
+    outputDirectory,
     `${GENERATED_CONFIG_PREFIX}${process.pid}-${randomUUID()}.json`
   );
 
@@ -261,8 +334,9 @@ export async function removeTemporaryConfig(temporaryPath) {
 
 export async function main(args = process.argv.slice(2), environment = process.env) {
   const checkOnly = args.length === 1 && args[0] === "--check";
-  if (!(args.length === 0 || checkOnly)) {
-    throw new Error("Usage: node scripts/upload-staging.mjs [--check]");
+  const dryRun = args.length === 1 && args[0] === "--dry-run";
+  if (!(args.length === 0 || checkOnly || dryRun)) {
+    throw new Error("Usage: node scripts/upload-staging.mjs [--check|--dry-run]");
   }
 
   const destination = environment[DESTINATION_ENV_NAME];
@@ -301,8 +375,12 @@ export async function main(args = process.argv.slice(2), environment = process.e
       return;
     }
 
-    console.log("Uploading a staging-only Worker Version with a restricted email destination.");
-    await runWrangler(temporaryPath, destination);
+    console.log(
+      dryRun
+        ? "Validating the restricted staging Worker Version without uploading."
+        : "Uploading a staging-only Worker Version with a restricted email destination."
+    );
+    await runWrangler(temporaryPath, destination, { dryRun });
   } finally {
     process.removeListener("SIGINT", cleanupOnSignal);
     process.removeListener("SIGTERM", cleanupOnSignal);

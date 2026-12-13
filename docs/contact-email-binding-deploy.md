@@ -9,10 +9,11 @@
 ## 安全設計
 
 - `CONTACT_BINDING_DESTINATION`が未設定またはメール形式として不正ならアップロードしません。
-- 既存の`wrangler.jsonc`を基準にし、`CONTACT_EMAIL.destination_address`だけを追加します。
+- `npm run build`が生成する`dist/server/wrangler.json`を基準にし、`CONTACT_EMAIL.destination_address`だけを追加します。
 - 競合する送信先制限がすでに存在する場合はアップロードを停止します。
-- 一時設定はリポジトリのルートに`.wrangler.contact-binding.<一意値>.json`として作成します。
-- 一時設定は`.gitignore`対象であり、`public/`や`dist/`には生成しません。
+- Astroが生成したWorkerエントリポイントと相対パスを維持するため、一時設定は`dist/server/.wrangler.contact-binding.<一意値>.json`として作成します。
+- 一時設定は`dist/`配下のためGit管理対象外です。Assetsの公開対象である`dist/client/`には生成しません。
+- `ASSETS`、`SESSION`、`IMAGES`、`CONTACT_RATE_LIMITER`が生成設定から欠落している場合はアップロードを停止します。
 - 宛先はコマンド引数、標準出力、標準エラーへ表示しません。
 - Wranglerの子プロセスには`CONTACT_BINDING_DESTINATION`を環境変数として渡しません。
 - 成功時と通常のエラー時は、一時設定を`finally`で削除します。
@@ -30,11 +31,19 @@ Remove-Item Env:CONTACT_BINDING_DESTINATION
 
 `check:staging-config`は一時設定の生成と制限内容を確認して削除し、外部へのアップロードを行いません。
 
-### Windowsでの`--dry-run`について
+WorkerのコンパイルとBinding解決まで確認する場合は、ビルド後に次を実行します。このコマンドも外部へVersionをアップロードしません。
 
-Wrangler 4.162.0をWindowsから実行すると、公式のAstro設定である`main: "@astrojs/cloudflare/entrypoints/server"`をファイルパスとして解釈し、ビルド後でもエントリポイント未検出になることがあります。元の`wrangler.jsonc`と、このスクリプトが生成するルート直下の一時設定の両方で同じエラーになるため、送信先制限の追加が原因ではありません。
+```powershell
+$env:CONTACT_BINDING_DESTINATION = "contact-test@example.invalid"
+node scripts/upload-staging.mjs --dry-run
+Remove-Item Env:CONTACT_BINDING_DESTINATION
+```
 
-一方、`npm run build`が生成する`dist/server/wrangler.json`を使ったローカル`--dry-run`では、Workerのコンパイルと次のBindingの認識まで確認できます。
+### `--dry-run`について
+
+ルートの`wrangler.jsonc`はAstroアダプター向けの`main: "@astrojs/cloudflare/entrypoints/server"`を使用しています。この設定を別の一時JSONへコピーしてVersion uploadすると、Wranglerがエントリポイントをファイルとして解決できない場合があります。
+
+アップロードスクリプトは、`npm run build`後の`dist/server/wrangler.json`を読み込み、同じディレクトリへ一時設定を作成します。これにより、生成設定の`main: "entry.mjs"`と`assets.directory: "../client"`の相対パスを維持します。ローカル`--dry-run`では、Workerのコンパイルと次のBindingの認識まで確認します。
 
 - `ASSETS`
 - `CONTACT_EMAIL`
@@ -42,7 +51,7 @@ Wrangler 4.162.0をWindowsから実行すると、公式のAstro設定である`
 - `SESSION`
 - `IMAGES`
 
-これはローカル検証用の切り分け結果です。アップロードスクリプトは、Astro公式のルート設定を基準にする既存方式を維持します。Cloudflare BuildsのLinux環境で初回実行した際は、Build logと新VersionのBindingを必ず確認してください。ローカル検証のために、`main`を旧形式のビルド成果物へ書き換えないでください。
+Cloudflare BuildsでもBuild commandの`npm run build`が先に成功している必要があります。生成設定が存在しない場合や必要なBindingが欠落している場合は、制限なしの設定へフォールバックせず停止します。初回成功時はBuild logと新VersionのBindingを必ず確認してください。
 
 ## Cloudflare Workers Buildsの設定手順
 
@@ -89,7 +98,7 @@ Build Secretはビルド／アップロード処理の環境だけで参照さ�
 
 確認にはCloudflare DashboardのVersion詳細、または値をマスクした`wrangler versions view <VERSION_ID> --json`を利用します。宛先の実値をログへ出力しないでください。
 
-`--keep-vars`が明示的に保持するのはダッシュボード管理の通常変数です。Wranglerの仕様上、Secretはアップロードで削除されませんが、`--keep-vars`だけを理由に、Cloudflare側にだけ存在するKV・Images・その他Bindingまで維持されるとは判断しません。一時設定はローカル`wrangler.jsonc`を丸ごと複製するため、そこに定義された`ASSETS`、`CONTACT_EMAIL`、`CONTACT_RATE_LIMITER`は維持されます。Astroが生成する`SESSION`と`IMAGES`、Runtime Secrets、その他のリモートBindingは、初回Versionの詳細で個別に確認してください。
+`--keep-vars`が明示的に保持するのはダッシュボード管理の通常変数です。Wranglerの仕様上、Secretはアップロードで削除されませんが、`--keep-vars`だけを理由に、Cloudflare側にだけ存在するBindingまで維持されるとは判断しません。一時設定はAstro生成設定を丸ごと複製するため、そこに定義された`ASSETS`、`CONTACT_EMAIL`、`CONTACT_RATE_LIMITER`、`SESSION`、`IMAGES`は維持されます。Runtime Secrets、その他のリモートBindingは、新Versionの詳細で個別に確認してください。
 
 ## 制限が消えていた場合
 
@@ -104,7 +113,7 @@ Build Secretはビルド／アップロード処理の環境だけで参照さ�
 ## 注意事項
 
 - `CONTACT_BINDING_DESTINATION`を通常のBuild Variableとして登録しないでください。
-- `.wrangler.contact-binding.*.json`をGitへ追加しないでください。
+- `dist/server/.wrangler.contact-binding.*.json`を公開・Git追加しないでください。`dist/`全体はGit管理対象外です。
 - `wrangler deploy`、`wrangler versions deploy`、Production Promoteへ変更しないでください。
 - 実配送試験は、送信先制限とTurnstile設定の確認後に別工程で実施します。
-- `SIGINT`と`SIGTERM`では一時設定を削除しますが、プロセス強制終了やホスト障害では削除処理を実行できない場合があります。次のBuild前にルート直下の`.wrangler.contact-binding.*.json`が残っていないことを確認してください。残存ファイルはGit管理対象外ですが、宛先を含むため公開・添付せず安全に削除してください。
+- `SIGINT`と`SIGTERM`では一時設定を削除しますが、プロセス強制終了やホスト障害では削除処理を実行できない場合があります。次のBuild前に`dist/server/.wrangler.contact-binding.*.json`が残っていないことを確認してください。残存ファイルはGit管理対象外ですが、宛先を含むため公開・添付せず安全に削除してください。
