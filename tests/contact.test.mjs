@@ -83,6 +83,8 @@ test("設定不足時はメールを送らず503を返す", async () => {
   });
 
   assert.equal(response.status, 503);
+  assert.equal(response.headers.get("Cache-Control"), "no-store");
+  assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff");
   assert.equal(sent, false);
 });
 

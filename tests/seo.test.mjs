@@ -128,6 +128,26 @@ const clientDirectory = fileURLToPath(
 );
 const htmlFiles = collectHtmlFiles(clientDirectory);
 
+// Astroが生成するキャッシュ設定と、静的ファイル共通の設定を両方確認する。
+const headers = readFileSync(join(clientDirectory, "_headers"), "utf8");
+const commonHeaders = headers.split(/^\/\*\r?\n/m)[1]?.split(/^\//m)[0] ?? "";
+assert.match(commonHeaders, /X-Content-Type-Options: nosniff/);
+assert.match(commonHeaders, /X-Frame-Options: DENY/);
+assert.match(commonHeaders, /Referrer-Policy: strict-origin-when-cross-origin/);
+assert.match(commonHeaders, /Permissions-Policy: camera=\(\), microphone=\(\), geolocation=\(\)/);
+const csp = commonHeaders.match(/Content-Security-Policy: (.+)/)?.[1] ?? "";
+const directives = csp.split(";").map((item) => item.trim());
+for (const directive of [
+  "base-uri 'none'",
+  "object-src 'none'",
+  "frame-ancestors 'none'",
+  "form-action 'self'",
+  "frame-src https://challenges.cloudflare.com"
+]) {
+  assert.ok(directives.includes(directive), directive);
+}
+assert.match(headers, /^\/_astro\/\*\s+Cache-Control: .*immutable/m);
+
 assert.ok(htmlFiles.length > 0, "生成済みHTMLが存在する");
 
 for (const htmlFile of htmlFiles) {
