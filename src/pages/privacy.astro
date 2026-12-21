@@ -1,6 +1,7 @@
 ---
 import { SITE_CONFIG } from "../../site.config.mjs";
 import InfoPage from "../components/InfoPage.astro";
+import { amazonDisclosure } from "../lib/affiliate-disclosure";
 
 const { analytics, displayAdvertising } = SITE_CONFIG.services;
 ---
@@ -59,6 +60,18 @@ const { analytics, displayAdvertising } = SITE_CONFIG.services;
     <p class="status-note">
       現在、Google AdSenseを含むディスプレイ広告は掲載していません。導入時にこのページを更新します。
     </p>
+  )}
+
+  {amazonDisclosure && (
+    <section>
+      <h2>Amazonへの商品リンク</h2>
+      <p>
+        「Amazonで見る（PR）」を選ぶと、紹介元を識別するリンクを通じてAmazonに移動します。
+        移動先での情報の取り扱いは
+        <a href="https://www.amazon.co.jp/gp/help/customer/display.html?nodeId=201909010">Amazonのプライバシー規約</a>
+        をご確認ください。
+      </p>
+    </section>
   )}
 
   <h2>外部サービスへのリンク</h2>

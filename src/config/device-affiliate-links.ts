@@ -41,22 +41,37 @@ const AMAZON_ALLOWED_HOSTS = new Set([
   "amzn.to"
 ]);
 
-function validateAmazonAffiliateLink(config: AmazonAffiliateLinkConfig): string {
+function validateAmazonAffiliateLink(
+  config: AmazonAffiliateLinkConfig,
+  expectedAsin?: string
+): string {
+  if (config.issuedBy !== "associates-toolbar" && config.issuedBy !== "mobile-getlink") {
+    throw new Error("Amazonの商品リンクの発行元を確認してください");
+  }
   const parsed = new URL(config.url);
 
   if (parsed.protocol !== "https:") {
     throw new Error("Amazonの商品リンクはHTTPS URLで指定してください");
   }
 
-  if (!AMAZON_ALLOWED_HOSTS.has(parsed.hostname.toLowerCase())) {
-    throw new Error(`Amazonの商品リンクとして許可されていないホストです: ${parsed.hostname}`);
+  if (!AMAZON_ALLOWED_HOSTS.has(parsed.hostname) || parsed.port || parsed.username || parsed.password) {
+    throw new Error("Amazonの商品リンクとして許可されていないホストまたは接続情報です");
   }
 
-  if (
-    (parsed.hostname === "amazon.co.jp" || parsed.hostname === "www.amazon.co.jp") &&
-    !parsed.searchParams.get("tag")
-  ) {
-    throw new Error("Amazon.co.jpの通常URLにはアソシエイトタグが必要です");
+  if (parsed.hostname === "amazon.co.jp" || parsed.hostname === "www.amazon.co.jp") {
+    const tags = parsed.searchParams.getAll("tag");
+    if (tags.length !== 1 || !tags[0].trim()) {
+      throw new Error("Amazon.co.jpの通常URLにはアソシエイトタグが1件必要です");
+    }
+    // 短縮URLは発行時に遷移先を別途確認する。発行URL自体は書き換えない。
+    const asin = parsed.pathname.match(
+      /^\/(?:[^/]+\/)?(?:dp|gp\/product|gp\/aw\/d)\/([a-z0-9]{10})(?:\/|$)/i
+    )?.[1];
+    if (!asin || (expectedAsin && asin.toUpperCase() !== expectedAsin)) {
+      throw new Error("Amazonの商品URLからASINを確認できないか、製品台帳と一致しません");
+    }
+  } else if (!parsed.pathname.split("/").some(Boolean)) {
+    throw new Error("Amazonの短縮URLに商品リンクの識別子がありません");
   }
 
   return config.url;
@@ -81,6 +96,6 @@ export function getDeviceAffiliateLinks(
   }
 
   return {
-    amazon: validateAmazonAffiliateLink(configured.amazon)
+    amazon: validateAmazonAffiliateLink(configured.amazon, product.commerceIdentifiers?.asin)
   };
 }

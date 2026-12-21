@@ -1,5 +1,29 @@
 # STREAMER AGE アフィリエイト導入前監査
 
+## 2026年12月22日追記　広告の配置確認
+
+現在の台帳は57製品、掲載記録は66件。製品を特定できた42製品のうち、ASIN登録済みは1製品。購入リンクは0件。下記の10月の集計は調査当時の記録として残す。
+
+プロジェクト直下で `npm run dev -- --background --port 4321` を実行し、次のURLで確認する。終了時は `npm run dev -- stop` を使う。
+
+| 確認箇所 | 開発用URL |
+| --- | --- |
+| 検索結果が13人以上のとき、12人目の直後 | [配信者一覧](http://localhost:4321/?ad-preview=1#ad-preview) |
+| 使用デバイスの購入ボタン見本 | [プロフィール](http://localhost:4321/streamers/shomaru7/?ad-preview=1#product-ad-preview)・[デバイス一覧](http://localhost:4321/devices/?ad-preview=1#product-ad-preview) |
+| 本文末尾の広告枠 | [プロフィール](http://localhost:4321/streamers/shomaru7/?ad-preview=1#ad-preview)・[年度別](http://localhost:4321/generations/1991/?ad-preview=1#ad-preview) |
+
+開発サーバーのローカル表示に限り、`?ad-preview=1` で見本を読み込む。広告配信や商品ページへの遷移は行わない。ビルド後のHTML・JS・CSSに見本が含まれないことをテストする。
+
+実際の掲載前に、次の点を確認する。
+
+- Amazonの通常URLは、商品番号を含む `/dp/`、`/gp/product/`、`/gp/aw/d/` 形式と、空でない紹介タグ1件を確認する。台帳にASINがある場合は商品番号も照合する。短縮URLやASIN未登録製品は自動照合できない。発行時に遷移先の型番・世代・バリエーションまで確認し、発行URLをそのまま登録する。未対応のURL形式は書き換えず、発行形式を確認してから検証処理を見直す。
+- 初回のAmazonリンク登録時は、同じ変更で `site.config.mjs` の `services.affiliatePrograms` に `id: "amazon"` と公開用の参加者名 `associateName` を持つオブジェクトを1件設定する。公開前に[Amazonの開示案内](https://affiliate.amazon.co.jp/help/node/topic/GHQNZAU6669EZS98)と照合する。参加者名の未確認時はリンクを有効化しない。
+- トップのデバイス案内、広告掲載方針、対象プロフィール、デバイス一覧の開示文とプライバシーポリシーの案内を確認する。商品リンクのないプロフィールと、対象製品を除外した絞り込み結果にはPR注記を表示しない。
+- 楽天は発行されたHTMLを確認するまで保留する。ディスプレイ広告の配信開始前にはCSPと表示領域を検証する。
+- 利用するサービスに合わせ、広告開示、プライバシーポリシー、サービス設定、未導入を前提にしたテストを同時に見直す。
+
+## 2026年10月27日の監査記録
+
 - 調査日: 2026-10-27（日本時間）
 - 対象: 登録済み 40 製品 / 49 件の使用・掲載記録
 - 対象サービス: Amazon.co.jp、楽天市場

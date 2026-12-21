@@ -2,12 +2,16 @@
 import Layout from "../../layouts/Layout.astro";
 import DeviceSourceDetails from "../../components/DeviceSourceDetails.astro";
 import { createDeviceCatalog } from "../../lib/device-catalog";
+import { amazonDisclosure } from "../../lib/affiliate-disclosure";
 import { getValidatedStreamers } from "../../lib/streamers";
 
 const streamers = await getValidatedStreamers();
 const devices = createDeviceCatalog(streamers);
 const usageCount = devices.reduce((total, device) => total + device.usages.length, 0);
 const hasAffiliateLinks = devices.some((device) => device.affiliateLinks);
+if (amazonDisclosure && !hasAffiliateLinks) {
+  throw new Error("Amazonの商品リンクに対応する使用デバイスがありません");
+}
 const categories = Array.from(new Set(devices.map((device) => device.type))).sort(
   (a, b) => a.localeCompare(b, "ja")
 );
@@ -63,7 +67,7 @@ const categories = Array.from(new Set(devices.map((device) => device.type))).sor
 
       {hasAffiliateLinks && (
         <p class="affiliate-disclosure">
-          ※ 商品リンクには広告（PR）を含みます。使用情報の出典とは別のリンクです。
+          ※ 商品リンクには広告（PR）を含みます。使用情報の出典とは別のリンクです。{amazonDisclosure}
         </p>
       )}
 
@@ -138,6 +142,7 @@ const categories = Array.from(new Set(devices.map((device) => device.type))).sor
   document.querySelectorAll<HTMLElement>("[data-device-catalog]").forEach((root) => {
     const filter = root.querySelector<HTMLSelectElement>("[data-device-filter]");
     const count = root.querySelector<HTMLElement>("[data-device-count]");
+    const disclosure = root.querySelector<HTMLElement>(".affiliate-disclosure");
     const cards = Array.from(
       root.querySelectorAll<HTMLElement>("[data-device-card]")
     );
@@ -154,6 +159,9 @@ const categories = Array.from(new Set(devices.map((device) => device.type))).sor
       }
 
       count.textContent = String(visibleCount);
+      if (disclosure) {
+        disclosure.hidden = !root.querySelector("[data-device-card]:not([hidden]) .purchase-link");
+      }
     };
 
     filter.addEventListener("change", updateResults);

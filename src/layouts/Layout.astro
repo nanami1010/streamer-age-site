@@ -71,6 +71,14 @@ const robotsContent = getRobotsMetaContent(
       import { updateDisplayedAges } from "../scripts/update-displayed-ages";
 
       updateDisplayedAges();
+
+      if (
+        import.meta.env.DEV &&
+        ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname) &&
+        new URLSearchParams(location.search).get("ad-preview") === "1"
+      ) {
+        void import("../scripts/ad-preview");
+      }
     </script>
   </body>
 </html>

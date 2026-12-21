@@ -21,6 +21,7 @@ import {
   getVisibleDeviceDateItems
 } from "../src/utils/device-date.ts";
 import { createDeviceCatalog } from "../src/lib/device-catalog.ts";
+import { amazonDisclosure, getAmazonDisclosure } from "../src/lib/affiliate-disclosure.ts";
 
 const streamers = readdirSync(new URL("../src/data/streamers/", import.meta.url))
   .filter((fileName) => fileName.endsWith(".json"))
@@ -302,7 +303,7 @@ test("Amazon商品リンクは表示名ではなくproductIdで解決する", ()
   const links = {
     [productId]: {
       amazon: {
-        url: "https://www.amazon.co.jp/dp/TESTASIN?tag=test-22",
+        url: "https://www.amazon.co.jp/dp/TESTASIN01?tag=test-22",
         issuedBy: "associates-toolbar"
       }
     }
@@ -341,6 +342,57 @@ test("Amazon商品リンクはHTTPS・許可ホスト・タグを検証する", 
     ),
     { amazon: "https://amzn.asia/d/example" }
   );
+  for (const url of [
+    "https://www.amazon.co.jp/s?tag=test-22",
+    "https://www.amazon.co.jp/dp/TESTASIN01?tag=%20",
+    "https://www.amazon.co.jp/dp/TESTASIN01?tag=test-22&tag=second-22",
+    "https://www.amazon.co.jp:8443/dp/TESTASIN01?tag=test-22",
+    "https://amzn.to/"
+  ]) {
+    assert.throws(() => getDeviceAffiliateLinks(productId, createLinks(url)), /Amazon/);
+  }
+});
+
+test("Amazonの広告開示は公開名と有効な商品リンクが揃ったときに生成する", () => {
+  const programs = [{ id: "amazon", associateName: "テストサイト" }];
+  const links = {
+    "steelseries-apex-pro-tkl-jp": {
+      amazon: {
+        url: "https://www.amazon.co.jp/dp/B0829F2MSQ?tag=test-22",
+        issuedBy: "associates-toolbar"
+      }
+    }
+  };
+  assert.equal(getAmazonDisclosure([], {}), null);
+  assert.equal(getAmazonDisclosure(programs, links),
+    "Amazonのアソシエイトとして、テストサイトは適格販売により収入を得ています。");
+  assert.throws(() => getAmazonDisclosure([], links), /広告プログラム/);
+  assert.throws(() => getAmazonDisclosure(programs, {}), /商品リンク/);
+  assert.throws(() => getAmazonDisclosure([{ id: "amazon", associateName: " " }], links), /公開用/);
+  assert.throws(() => getAmazonDisclosure([...programs, ...programs], links), /広告プログラム/);
+  assert.throws(() => getAmazonDisclosure(programs, { unknown: {} }), /製品台帳/);
+  assert.throws(() => getAmazonDisclosure(programs, { "steelseries-apex-pro-tkl-jp": {} }), /未設定/);
+  assert.throws(() => getAmazonDisclosure(programs, {
+    "steelseries-apex-pro-tkl-jp": {
+      amazon: { url: "https://amzn.to/example", issuedBy: "unknown" }
+    }
+  }), /発行元/);
+});
+
+test("台帳にASINがある場合は通常URLの製品番号を照合し、発行URLを保持する", () => {
+  const id = "steelseries-apex-pro-tkl-jp";
+  const resolve = (path) => {
+    const url = "https://www.amazon.co.jp/" + path + "?tag=test-22";
+    return getDeviceAffiliateLinks(id, {
+      [id]: { amazon: { url, issuedBy: "associates-toolbar" } }
+    })?.amazon;
+  };
+  for (const path of ["dp/B0829F2MSQ", "product-name/dp/B0829F2MSQ/ref=test", "gp/product/B0829F2MSQ"]) {
+    assert.equal(resolve(path), "https://www.amazon.co.jp/" + path + "?tag=test-22");
+  }
+  assert.throws(() => resolve("dp/B000000000"), /ASIN/);
+  assert.throws(() => resolve("dp/B0829F2MSQX"), /ASIN/);
+  assert.throws(() => resolve("s"), /ASIN/);
 });
 
 test("商品同一性が未確認の製品にはAmazonリンクを設定できない", () => {
@@ -362,6 +414,7 @@ test("商品同一性が未確認の製品にはAmazonリンクを設定でき�
 
 test("本番商品リンクは0件で、楽天表示は発行コード確認まで無効である", () => {
   assert.deepEqual(DEVICE_AFFILIATE_LINKS, {});
+  assert.equal(amazonDisclosure, null);
   const se846 = DEVICE_PRODUCTS.find(
     (product) => product.productId === "shure-se846-clear"
   );

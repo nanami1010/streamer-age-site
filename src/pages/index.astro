@@ -1,6 +1,7 @@
 ---
 import StreamerSearch from "../components/StreamerSearch.astro";
 import Layout from "../layouts/Layout.astro";
+import { amazonDisclosure } from "../lib/affiliate-disclosure";
 import { getDisplayProfileImage } from "../lib/profile-image";
 import { getValidatedStreamers } from "../lib/streamers";
 import { calculateAge } from "../utils/age";
@@ -135,6 +136,7 @@ const schoolYears = Array.from(
         <p>DEVICES</p>
         <h2 id="device-directory-heading">配信者の使用デバイス</h2>
         <p>本人の発言や公式情報から、配信者の使用デバイスを探せます。</p>
+          {amazonDisclosure && <p><strong>{amazonDisclosure}</strong></p>}
       </div>
       <a href="/devices/">
         使用デバイス一覧を見る <span aria-hidden="true">→</span>
@@ -179,7 +181,7 @@ const schoolYears = Array.from(
     font-size: clamp(21px, 3vw, 27px);
   }
 
-  .device-directory-link > div > p:last-child {
+  .device-directory-link > div > p:not(:first-child) {
     margin: 9px 0 0;
     color: var(--color-text-muted);
     font-size: 13px;

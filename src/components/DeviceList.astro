@@ -1,6 +1,7 @@
 ---
 import type { Streamer } from "../lib/streamers";
 import { getDeviceAffiliateLinks } from "../config/device-affiliate-links";
+import { amazonDisclosure } from "../lib/affiliate-disclosure";
 import DeviceSourceDetails from "./DeviceSourceDetails.astro";
 
 type Device = NonNullable<Streamer["devices"]>[number];
@@ -33,7 +34,7 @@ const hasAffiliateLinks = devices.some((device) =>
 
     {hasAffiliateLinks && (
       <p class="affiliate-disclosure">
-        ※ 商品リンクには広告（PR）を含みます。
+        ※ 商品リンクには広告（PR）を含みます。{amazonDisclosure}
       </p>
     )}
 

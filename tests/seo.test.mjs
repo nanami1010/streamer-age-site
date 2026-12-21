@@ -112,12 +112,12 @@ for (const path of generationPaths) {
   );
 }
 
-function collectHtmlFiles(directory) {
+function collectPageAssets(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const entryPath = join(directory, entry.name);
     return entry.isDirectory()
-      ? collectHtmlFiles(entryPath)
-      : entry.name.endsWith(".html")
+      ? collectPageAssets(entryPath)
+      : /\.(?:html|js|mjs|css)$/.test(entry.name)
         ? [entryPath]
         : [];
   });
@@ -126,7 +126,15 @@ function collectHtmlFiles(directory) {
 const clientDirectory = fileURLToPath(
   new URL("../dist/client/", import.meta.url)
 );
-const htmlFiles = collectHtmlFiles(clientDirectory);
+const pageAssets = collectPageAssets(clientDirectory);
+const htmlFiles = pageAssets.filter((file) => file.endsWith(".html"));
+for (const file of pageAssets) {
+  assert.doesNotMatch(
+    readFileSync(file, "utf8"),
+    /ad-preview|広告プレビュー|adsbygoogle|googlesyndication\.com/i,
+    relative(clientDirectory, file)
+  );
+}
 
 // Astroが生成するキャッシュ設定と、静的ファイル共通の設定を両方確認する。
 const headers = readFileSync(join(clientDirectory, "_headers"), "utf8");

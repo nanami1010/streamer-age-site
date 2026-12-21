@@ -1,11 +1,9 @@
 ---
 import { SITE_CONFIG } from "../../site.config.mjs";
 import InfoPage from "../components/InfoPage.astro";
+import { amazonDisclosure } from "../lib/affiliate-disclosure";
 
-const {
-  affiliatePrograms,
-  displayAdvertising
-} = SITE_CONFIG.services;
+const { displayAdvertising } = SITE_CONFIG.services;
 ---
 
 <InfoPage
@@ -15,9 +13,10 @@ const {
   heading="広告掲載方針・免責事項"
 >
   <h2>アフィリエイト広告の利用方針</h2>
-  {affiliatePrograms.length > 0 ? (
+  {amazonDisclosure ? (
     <p>
-      当サイトは{affiliatePrograms.join("、")}のアフィリエイトプログラムを利用しています。商品リンクから購入された場合、当サイトが紹介料を受け取ることがあります。
+      <strong>{amazonDisclosure}</strong>
+      「Amazonで見る（PR）」と表示された商品リンクから購入すると、当サイトが紹介料を受け取ることがあります。
     </p>
   ) : (
     <p class="status-note">
