@@ -2,7 +2,7 @@ export const SITE_CONFIG = Object.freeze({
   name: "STREAMER AGE",
   description: "配信者の年齢・世代・使用デバイス",
   url: "https://streamerage.jp/",
-  indexingEnabled: false,
+  indexingEnabled: true,
   contactEmail: null,
   services: Object.freeze({
     analytics: null,

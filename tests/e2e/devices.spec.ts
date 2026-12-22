@@ -1,5 +1,6 @@
 import { mkdirSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { SITE_CONFIG } from "../../site.config.mjs";
 
 test("使用デバイス一覧に66記録を57製品として表示する", async ({ page }) => {
   const response = await page.goto("/devices/");
@@ -297,7 +298,7 @@ test("トップ下部と共通ヘッダーから一覧へ移動でき、SEO設�
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     "content",
-    "noindex, follow"
+    SITE_CONFIG.indexingEnabled ? "index, follow" : "noindex, follow"
   );
   await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute(
     "content",

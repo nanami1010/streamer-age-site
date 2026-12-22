@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { SITE_CONFIG } from "../../site.config.mjs";
 import { getDisplayProfileImage } from "../../src/lib/profile-image";
 import { calculateAge } from "../../src/utils/age";
 import {
@@ -184,7 +185,7 @@ test("登録者が存在しない年度ページは生成しない", async ({ re
   expect(response.status()).toBe(404);
 });
 
-test("年度ページにSEOメタ情報とnoindexを設定する", async ({ page }) => {
+test("年度ページのSEOメタ情報と検索掲載設定が一致する", async ({ page }) => {
   for (const { year } of generations) {
     await page.goto(`/generations/${year}/`);
     const expectedUrl = `https://streamerage.jp/generations/${year}/`;
@@ -206,7 +207,7 @@ test("年度ページにSEOメタ情報とnoindexを設定する", async ({ page
     );
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
       "content",
-      "noindex, follow"
+      SITE_CONFIG.indexingEnabled ? "index, follow" : "noindex, follow"
     );
   }
 });

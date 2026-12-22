@@ -13,7 +13,7 @@ import {
 assert.equal(SITE_CONFIG.name, "STREAMER AGE");
 assert.equal(SITE_CONFIG.description, "配信者の年齢・世代・使用デバイス");
 assert.equal(SITE_CONFIG.url, "https://streamerage.jp/");
-assert.equal(SITE_CONFIG.indexingEnabled, false);
+assert.equal(SITE_CONFIG.indexingEnabled, true, "正式ドメインの検索掲載を有効にする");
 
 assert.equal(
   toAbsoluteUrl(SITE_CONFIG.url, "/streamers/shaka/"),
@@ -88,6 +88,8 @@ assert.ok(!sitemapIndex.includes(legacyOrigin));
 assert.ok(!sitemap.includes(legacyOrigin));
 assert.ok(!robotsTxt.includes(legacyOrigin));
 assert.ok(robotsTxt.includes("Sitemap: https://streamerage.jp/sitemap-index.xml"));
+const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+const expectedSitemapUrls = [];
 const streamerDirectory = new URL("../src/data/streamers/", import.meta.url);
 const generationYears = new Set(
   readdirSync(streamerDirectory)
@@ -198,18 +200,24 @@ for (const htmlFile of htmlFiles) {
   assert.equal(robotsMatches.length, 1, `${fileLabel}: robots metaは1件`);
 
   const canonicalUrl = canonicalMatches[0][1];
-  assert.ok(
-    canonicalUrl.startsWith("https://streamerage.jp/"),
-    `${fileLabel}: canonicalは正式ドメイン`
+  const pagePath = isNotFoundPage
+    ? "/404/"
+    : "/" + fileLabel.replaceAll("\\", "/").replace(/index\.html$/, "");
+  assert.equal(
+    canonicalUrl,
+    new URL(pagePath, SITE_CONFIG.url).href,
+    `${fileLabel}: canonicalは生成したページの正式URL`
   );
   assert.equal(ogUrlMatches[0][1], canonicalUrl, `${fileLabel}: og:url`);
-  assert.equal(robotsMatches[0][1], "noindex, follow", `${fileLabel}: noindex`);
-  assert.ok(!html.includes(legacyOrigin), `${fileLabel}: 暫定ドメインを含まない`);
+  const listed = !isNotFoundPage;
+  assert.equal(shouldIncludeInSitemap(canonicalUrl), listed, `${fileLabel}: 404以外は掲載対象`);
+  if (listed) expectedSitemapUrls.push(canonicalUrl);
   assert.equal(
-    sitemap.includes(`<loc>${canonicalUrl}</loc>`),
-    !isNotFoundPage,
-    `${fileLabel}: 404以外はサイトマップ掲載`
+    robotsMatches[0][1],
+    SITE_CONFIG.indexingEnabled && listed ? "index, follow" : "noindex, follow",
+    `${fileLabel}: 検索掲載設定とrobotsが一致する`
   );
+  assert.ok(!html.includes(legacyOrigin), `${fileLabel}: 暫定ドメインを含まない`);
 
   for (const [, href] of html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)) {
     const url = new URL(href, SITE_CONFIG.url);
@@ -227,4 +235,9 @@ for (const htmlFile of htmlFiles) {
   }
 }
 
+assert.deepEqual(
+  sitemapUrls.sort(),
+  expectedSitemapUrls.sort(),
+  "サイトマップには対象ページの正規URLだけを過不足なく1回ずつ掲載する"
+);
 console.log("seo tests: passed");
