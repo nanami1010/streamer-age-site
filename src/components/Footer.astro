@@ -1,5 +1,6 @@
 ---
 import { SITE_CONFIG } from "../../site.config.mjs";
+import AnalyticsConsent from "./AnalyticsConsent.astro";
 ---
 
 <footer class="site-footer">
@@ -11,6 +12,9 @@ import { SITE_CONFIG } from "../../site.config.mjs";
       <li><a href="/disclosure/">広告掲載方針・免責事項</a></li>
     </ul>
   </nav>
+  {SITE_CONFIG.services.analytics && (
+    <AnalyticsConsent measurementId={SITE_CONFIG.services.analytics.measurementId} />
+  )}
   <p>© {SITE_CONFIG.name}</p>
 </footer>
 

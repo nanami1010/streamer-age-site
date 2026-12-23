@@ -1,0 +1,101 @@
+---
+interface Props {
+  measurementId: string;
+}
+const { measurementId } = Astro.props;
+---
+
+<div data-analytics-consent data-measurement-id={measurementId} hidden>
+  <button type="button" class="preferences" aria-controls="analytics-choice" aria-expanded="false">
+    アクセス解析の設定
+  </button>
+  <section id="analytics-choice" aria-labelledby="analytics-title" hidden>
+    <div>
+      <strong id="analytics-title">アクセス解析へのご協力</strong>
+      <p>
+        同意すると、Google アナリティクスがCookieを使い、閲覧ページや端末情報を収集します。
+        同意しなくてもすべての機能を利用できます。
+        <a href="/privacy/#analytics">詳細を見る</a>
+      </p>
+    </div>
+    <div class="actions">
+      <button type="button" data-choice="denied">同意しない</button>
+      <button type="button" data-choice="granted">同意する</button>
+    </div>
+  </section>
+  <span role="status"></span>
+</div>
+
+<script>
+  import { setupAnalytics } from "../scripts/analytics";
+  const controls = document.querySelector<HTMLElement>("[data-analytics-consent]");
+  if (controls) setupAnalytics(controls);
+</script>
+
+<style>
+  [data-analytics-consent]:has(section:not([hidden])) {
+    padding-bottom: min(60vh, 180px);
+  }
+  .preferences {
+    margin-top: 14px;
+    padding: 5px;
+    color: #475569;
+    background: transparent;
+    border: 0;
+    font-size: 14px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  button {
+    cursor: pointer;
+    font-family: inherit;
+  }
+  section:not([hidden]) {
+    position: fixed;
+    z-index: 100;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(calc(100% - 24px), 870px);
+    max-height: 60vh;
+    overflow: auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    box-shadow: 0 4px 30px #0b102029;
+    text-align: left;
+    color: var(--color-text);
+    font-size: 15px;
+  }
+  p {
+    margin: 4px 0 0;
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  a { color: #5034b0; }
+  .actions { display: flex; gap: 8px; }
+  .actions button {
+    flex: 1;
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid #c8bdfc;
+    border-radius: 10px;
+    background: var(--color-purple-soft);
+    color: #402396;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .actions button:hover { background: #e3dcff; }
+  [role="status"]:not(:empty) { display: block; font-size: 13px; }
+  @media (max-width: 700px) {
+    [data-analytics-consent]:has(section:not([hidden])) { padding-bottom: min(60vh, 260px); }
+    section:not([hidden]) { display: block; padding: 12px 14px; }
+    .actions { margin-top: 10px; }
+  }
+</style>

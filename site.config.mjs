@@ -5,7 +5,7 @@ export const SITE_CONFIG = Object.freeze({
   indexingEnabled: true,
   contactEmail: null,
   services: Object.freeze({
-    analytics: null,
+    analytics: Object.freeze({ measurementId: "G-13RGW3E7L7" }),
     displayAdvertising: null,
     affiliatePrograms: []
   }),

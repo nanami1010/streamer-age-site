@@ -24,9 +24,15 @@ const { analytics, displayAdvertising } = SITE_CONFIG.services;
   </p>
 
   <h2>Cookieの利用</h2>
-  <p>
-    現在、広告配信やアクセス解析を目的としたCookieは使用していません。今後これらのサービスを導入した場合、サービス提供者がCookieなどを使用することがあります。
-  </p>
+  {analytics ? (
+    <p>
+      アクセス解析に同意した場合に限り、Google アナリティクスのCookieを使用します。
+      同意するかどうかの選択は、お使いのブラウザのローカルストレージに保存します。
+      同意しなくても当サイトのすべての機能を利用できます。
+    </p>
+  ) : (
+    <p>現在、アクセス解析を目的としたCookieは使用していません。</p>
+  )}
 
   <h2>サイトの提供とアクセスログ</h2>
   <p>
@@ -40,11 +46,26 @@ const { analytics, displayAdvertising } = SITE_CONFIG.services;
     >Cloudflareのプライバシーポリシー</a>をご確認ください。
   </p>
 
-  <h2>アクセス解析について</h2>
+  <h2 id="analytics">アクセス解析について</h2>
   {analytics ? (
-    <p>
-      サイトの利用状況を確認するため、{analytics}を利用しています。収集される情報については、サービス提供者のプライバシーポリシーもご確認ください。
-    </p>
+    <>
+      <p>
+        閲覧状況を把握し、サイトを改善するため、Google LLCが提供するGoogle アナリティクス（GA4）を利用します。
+        同意後、閲覧したページの正規URL、閲覧日時、端末やブラウザに関する情報、Cookieの識別子などがGoogleに送られます。
+        通信時にはIPアドレスもGoogleで処理されます。広告のパーソナライズには利用しません。
+      </p>
+      <p>
+        サイト内の検索語や絞り込み条件は計測用のURLに含めません。お問い合わせページでは計測せず、入力内容もGoogle アナリティクスに送信しません。
+      </p>
+      <p>
+        ページ下部の「アクセス解析の設定」でいつでも選択を変更できます。「同意しない」を選ぶと、このブラウザでの計測を停止し、当サイトの解析用Cookieを削除します。
+        ブラウザのサイトデータを消去すると、保存した選択も消去されます。
+      </p>
+      <p>
+        詳細は<a href="https://policies.google.com/technologies/partner-sites?hl=ja">Googleによる情報の取り扱い</a>と
+        <a href="https://policies.google.com/privacy?hl=ja">Googleのプライバシーポリシー</a>をご確認ください。
+      </p>
+    </>
   ) : (
     <p class="status-note">
       現在、アクセス解析サービスは利用していません。導入時にこのページを更新します。
