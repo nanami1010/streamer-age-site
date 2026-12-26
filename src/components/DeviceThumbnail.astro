@@ -1,0 +1,37 @@
+---
+import at2035 from "../assets/devices/audio-technica-at2035.webp";
+import sm7db from "../assets/devices/shure-sm7db.webp";
+
+interface Props {
+  productId: string;
+}
+
+const { productId } = Astro.props;
+// 楽天の商品リンクと同じカード内でのみ使う。取得元は docs/affiliate-readiness.md に記録。
+const photo = productId === "audio-technica-at2035" ? at2035
+  : productId === "shure-sm7db" ? sm7db : null;
+---
+
+{photo && (
+  <img
+    class="device-thumbnail"
+    src={photo.src}
+    alt=""
+    width="80"
+    height="80"
+    loading="lazy"
+    decoding="async"
+  />
+)}
+
+<style>
+  .device-thumbnail {
+    display: block;
+    flex: 0 0 auto;
+    width: min(80px, 35%);
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+  }
+</style>

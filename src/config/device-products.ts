@@ -114,14 +114,18 @@ export const DEVICE_PRODUCTS = Object.freeze([
     "sony-inzone-m10s-ii-sdm-27q102",
     "モニター",
     "Sony",
-    "INZONE M10S II（SDM-27Q102）"
+    "INZONE M10S II（SDM-27Q102）",
+    "confirmed",
+    { modelNumber: "SDM-27Q102" }
   ),
   defineProduct("neumann-bcm-104", "マイク", "Neumann", "BCM 104"),
   defineProduct("vaxee-np-01s-v3", "マウス", "VAXEE", "NP-01S V3"),
   defineProduct("zenaim-60", "キーボード", "ZENAIM", "ZENAIM 60%"),
   defineProduct("benq-zowie-xl2566x-plus", "モニター", "BenQ ZOWIE", "XL2566X+"),
   defineProduct("vaxee-pd155-plus", "マウスパッド", "VAXEE", "PD155+"),
-  defineProduct("sony-inzone-e9", "イヤホン", "Sony", "INZONE E9"),
+  defineProduct("sony-inzone-e9", "イヤホン", "Sony", "INZONE E9", "confirmed", {
+    modelNumber: "IER-G900"
+  }),
   defineProduct("skypad-3-xl", "マウスパッド", "SkyPAD", "3.0 XL"),
   defineProduct(
     "logicool-pro-x-superlight-2-white",
@@ -144,7 +148,10 @@ export const DEVICE_PRODUCTS = Object.freeze([
     "SE846 Clear",
     "needs-review"
   ),
-  defineProduct("audio-technica-at2035", "マイク", "Audio-Technica", "AT2035"),
+  defineProduct("audio-technica-at2035", "マイク", "Audio-Technica", "AT2035", "confirmed", {
+    modelNumber: "AT2035",
+    jan: "4961310104733"
+  }),
   defineProduct("yamaha-ag03", "オーディオインターフェース", "Yamaha", "AG03"),
   defineProduct(
     "lethal-gaming-gear-saturn-pro",
@@ -202,7 +209,10 @@ export const DEVICE_PRODUCTS = Object.freeze([
     "NINJA FX ZERO SOFT",
     "needs-review"
   ),
-  defineProduct("shure-sm7db", "マイク", "Shure", "SM7dB"),
+  defineProduct("shure-sm7db", "マイク", "Shure", "SM7dB", "confirmed", {
+    modelNumber: "SM7DB",
+    jan: "0042406756860"
+  }),
   defineProduct(
     "finalmouse-ultralightx",
     "マウス",
@@ -308,6 +318,16 @@ export function createDeviceIdentityKey(device: {
     .join("\u001f");
 }
 
+export function isValidJan(jan: string): boolean {
+  if (!/^(?:\d{8}|\d{13})$/.test(jan)) return false;
+  // 末尾のチェックデジットから左へ、重み1と3を交互に適用する。
+  let sum = 0;
+  for (let offset = 0; offset < jan.length; offset++) {
+    sum += Number(jan[jan.length - 1 - offset]) * (offset % 2 === 0 ? 1 : 3);
+  }
+  return sum % 10 === 0;
+}
+
 function createProductRegistry(products: readonly DeviceProductDefinition[]) {
   const byId: Record<string, DeviceProductDefinition> = {};
   const identityKeys = new Set<string>();
@@ -332,8 +352,8 @@ function createProductRegistry(products: readonly DeviceProductDefinition[]) {
     if (identifiers?.modelNumber !== undefined && identifiers.modelNumber.trim() === "") {
       throw new Error(`型番が空です: ${product.productId}`);
     }
-    if (identifiers?.jan !== undefined && !/^(?:\d{8}|\d{13})$/.test(identifiers.jan)) {
-      throw new Error(`JANは8桁または13桁の数字で指定してください: ${product.productId}`);
+    if (identifiers?.jan !== undefined && !isValidJan(identifiers.jan)) {
+      throw new Error(`JANの桁数またはチェックデジットが不正です: ${product.productId}`);
     }
     if (identifiers?.asin !== undefined && !/^[A-Z0-9]{10}$/.test(identifiers.asin)) {
       throw new Error(`ASINは10桁の半角英大文字・数字で指定してください: ${product.productId}`);

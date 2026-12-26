@@ -1,14 +1,19 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, sep } from "node:path";
+import { pathToFileURL } from "node:url";
+import { photos, preparePhoto } from "../scripts/prepare-device-photos.mjs";
 import test from "node:test";
 import {
   DEVICE_AFFILIATE_LINKS,
-  RAKUTEN_AFFILIATE_IMPLEMENTATION_STATUS,
   getDeviceAffiliateLinks
 } from "../src/config/device-affiliate-links.ts";
 import {
   DEVICE_PRODUCTS,
   createDeviceIdentityKey,
+  getDeviceProduct,
+  isValidJan,
   deviceMatchesProductDefinition
 } from "../src/config/device-products.ts";
 import {
@@ -54,6 +59,29 @@ test("57製品のproductIdと製品情報が一意である", () => {
     new Set(DEVICE_PRODUCTS.map(createDeviceIdentityKey)).size,
     57
   );
+});
+
+test("JANは8桁・13桁のチェックデジットを確認し、先頭ゼロを保持する", () => {
+  assert.ok(isValidJan("96385074"));
+  assert.ok(isValidJan("0042406756860"));
+  for (const invalid of ["96385075", "42406756860", "0042406756861", "496131010473X"]) {
+    assert.equal(isValidJan(invalid), false);
+  }
+});
+
+test("公式資料の型番とJANを照合し、登録したマイクだけに楽天リンクを表示する", () => {
+  for (const [id, model, jan] of [
+    ["audio-technica-at2035", "AT2035", "4961310104733"],
+    ["shure-sm7db", "SM7DB", "0042406756860"],
+    ["sony-inzone-e9", "IER-G900"],
+    ["sony-inzone-m10s-ii-sdm-27q102", "SDM-27Q102"]
+  ]) {
+    const commerce = getDeviceProduct(id)?.commerceIdentifiers;
+    assert.equal(commerce?.modelNumber, model);
+    assert.equal(commerce?.jan, jan);
+    assert.equal(Boolean(getDeviceAffiliateLinks(id)?.rakuten), Boolean(jan));
+  }
+  assert.equal(getDeviceProduct("sony-inzone-m10s-sdm-27q10s")?.commerceIdentifiers, undefined);
 });
 
 test("66件すべてが製品台帳のproductIdと正しく紐づく", () => {
@@ -412,8 +440,8 @@ test("商品同一性が未確認の製品にはAmazonリンクを設定でき�
   );
 });
 
-test("本番商品リンクは0件で、楽天表示は発行コード確認まで無効である", () => {
-  assert.deepEqual(DEVICE_AFFILIATE_LINKS, {});
+test("Amazonは未掲載でSE846に商品リンクを付けない", () => {
+  assert.equal(Object.values(DEVICE_AFFILIATE_LINKS).some(link => link.amazon), false);
   assert.equal(amazonDisclosure, null);
   const se846 = DEVICE_PRODUCTS.find(
     (product) => product.productId === "shure-se846-clear"
@@ -433,8 +461,67 @@ test("本番商品リンクは0件で、楽天表示は発行コード確認ま�
   assert.equal(shomaru7Se846?.usageConfirmedAt, undefined);
   assert.equal(shomaru7Se846?.lastVerifiedAt, "2026-11-13");
   assert.match(shomaru7Se846?.verificationNote ?? "", /SE535.*要確認/);
-  assert.equal(
-    RAKUTEN_AFFILIATE_IMPLEMENTATION_STATUS,
-    "pending-issued-code-review"
-  );
+});
+
+test("楽天は確認した製品、店舗、商品番号と発行形式の組み合わせだけを受け付ける", () => {
+  const id = "audio-technica-at2035";
+  const html = DEVICE_AFFILIATE_LINKS[id].rakuten;
+  const other = DEVICE_AFFILIATE_LINKS["shure-sm7db"].rakuten;
+  assert.deepEqual(Object.keys(DEVICE_AFFILIATE_LINKS).sort(), [id, "shure-sm7db"]);
+  assert.equal(getDeviceAffiliateLinks(id).rakuten.label, "AT2035を楽天市場で見る");
+  for (const rakuten of [
+    html.replace("mikidj", "different"),
+    html.replace("4961310104733", "0042406756860"),
+    html.replace("https:", "http:"),
+    html.replace('target="', 'title="extra" target="'),
+    html.replace("sponsored ", ""),
+    html.replace("AT2035", "在庫あり AT2035"),
+    html + "<span></span>",
+    other.replace("SM7dB", "AT2035")
+  ]) {
+    assert.throws(() => getDeviceAffiliateLinks(id, { [id]: { rakuten } }), /楽天/);
+  }
+});
+
+test("ビルド後の楽天リンクは一覧に2件、対象3名に各1件で、登録HTMLと一致する", () => {
+  const root = new URL("../dist/client/", import.meta.url);
+  const at = DEVICE_AFFILIATE_LINKS["audio-technica-at2035"].rakuten;
+  const sm = DEVICE_AFFILIATE_LINKS["shure-sm7db"].rakuten;
+  const pages = new Map([
+    ["devices/index.html", [at, sm]],
+    ["streamers/shomaru7/index.html", [at]],
+    ["streamers/spygea/index.html", [at]],
+    ["streamers/vodka/index.html", [sm]]
+  ]);
+  for (const file of readdirSync(root, { recursive: true })) {
+    if (!file.endsWith(".html")) continue;
+    const key = file.replaceAll("\\", "/");
+    const content = readFileSync(new URL(key, root), "utf8");
+    const expected = pages.get(key) ?? [];
+    assert.equal(content.match(/href="https:\/\/hb\.afl\.rakuten\.co\.jp\//g)?.length ?? 0, expected.length, key);
+    for (const tag of expected) assert.ok(content.includes(tag), key);
+    pages.delete(key);
+  }
+  assert.equal(pages.size, 0);
+});
+
+test("楽天の商品写真は確認済みのWebPだけを再利用し、差し替えや別形式を拒否する", async (t) => {
+  const folder = pathToFileURL(mkdtempSync(join(tmpdir(), "streamerage-photo-")) + sep);
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  const webp = { headers: { "content-type": "image/webp" } };
+  assert.deepEqual(photos.map((photo) => photo.id).sort(), Object.keys(DEVICE_AFFILIATE_LINKS).sort());
+  for (const photo of photos) {
+    const file = new URL(photo.id + ".webp", folder);
+    const bytes = readFileSync(new URL("../src/assets/devices/" + photo.id + ".webp", import.meta.url));
+    await assert.rejects(preparePhoto(photo, folder, async () => new Response("invalid", webp)), /確認済み/);
+    await assert.rejects(preparePhoto(photo, folder, async () => new Response("error")), /取得/);
+    assert.equal(existsSync(file), false);
+    await preparePhoto(photo, folder, async (url, options) => {
+      assert.equal(new URL(url).origin, "https://image.rakuten.co.jp");
+      assert.equal(options.redirect, "error");
+      return new Response(bytes, webp);
+    });
+    assert.ok(readFileSync(file).equals(bytes));
+    await preparePhoto(photo, folder, () => assert.fail("確認済みの写真を再取得しています"));
+  }
 });

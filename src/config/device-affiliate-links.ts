@@ -15,10 +15,12 @@ export interface AmazonAffiliateLinkConfig {
 
 export interface DeviceAffiliateLinkConfig {
   amazon?: AmazonAffiliateLinkConfig;
+  rakuten?: string;
 }
 
 export interface ResolvedDeviceAffiliateLinks {
   amazon?: string;
+  rakuten?: { html: string; label: string };
 }
 
 export type DeviceAffiliateLinksByProduct = Readonly<
@@ -27,12 +29,15 @@ export type DeviceAffiliateLinksByProduct = Readonly<
 
 // Amazonアソシエイト参加後、公式のリンク作成機能で発行したURLだけを登録する。
 // 表示名ではなく、src/config/device-products.ts の安定したproductIdをキーにする。
-export const DEVICE_AFFILIATE_LINKS: DeviceAffiliateLinksByProduct =
-  Object.freeze({});
-
-// 楽天は発行HTMLの実物と利用条件を確認するまで、URL抽出や独自aタグ描画を実装しない。
-export const RAKUTEN_AFFILIATE_IMPLEMENTATION_STATUS =
-  "pending-issued-code-review" as const;
+// 楽天の「テキストのみ」発行コード。商品名を含む表示文だけを編集した。
+export const DEVICE_AFFILIATE_LINKS: DeviceAffiliateLinksByProduct = Object.freeze({
+  "audio-technica-at2035": {
+    rakuten: '<a href="https://hb.afl.rakuten.co.jp/ichiba/5b6dd5f5.b08f4679.5b6dd5f6.8b90282d/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fmikidj%2F4961310104733%2F&link_type=text&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJ0ZXh0Iiwic2l6ZSI6IjI0MHgyNDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MSwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9" target="_blank" rel="nofollow sponsored noopener" style="word-wrap:break-word;">AT2035を楽天市場で見る</a>'
+  },
+  "shure-sm7db": {
+    rakuten: '<a href="https://hb.afl.rakuten.co.jp/ichiba/5b6dd6aa.6067d79b.5b6dd6ab.b2da87e4/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fr-kojima%2F0042406756860%2F&link_type=text&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJ0ZXh0Iiwic2l6ZSI6IjI0MHgyNDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MCwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9" target="_blank" rel="nofollow sponsored noopener" style="word-wrap:break-word;">SM7dBを楽天市場で見る</a>'
+  }
+});
 
 const AMAZON_ALLOWED_HOSTS = new Set([
   "amazon.co.jp",
@@ -77,6 +82,29 @@ function validateAmazonAffiliateLink(
   return config.url;
 }
 
+// 掲載を確認した店舗と品番の組合せだけを許可。発行HTMLは再構成しない。
+const rakutenShops: Partial<Record<DeviceProductId, string>> = {
+  "audio-technica-at2035": "mikidj",
+  "shure-sm7db": "r-kojima"
+};
+
+function validateRakutenLink(id: DeviceProductId, html: string) {
+  const product = getDeviceProduct(id);
+  const shop = rakutenShops[id];
+  const jan = product?.commerceIdentifiers?.jan;
+  // set:html に渡す前に、単一のテキストリンクの全属性・文言・遷移先を検証。
+  const match = html.match(
+    /^<a href="https:\/\/hb\.afl\.rakuten\.co\.jp\/ichiba\/[a-f0-9.]+\/\?pc=([a-zA-Z0-9%.\-]+)&link_type=text&ut=[a-zA-Z0-9_=-]+" target="_blank" rel="nofollow sponsored noopener" style="word-wrap:break-word;">([^<>&]+)<\/a>$/
+  );
+  if (!shop || !jan || !match ||
+    match[1] !== encodeURIComponent("https://item.rakuten.co.jp/" + shop + "/" + jan + "/") ||
+    match[2] !== product.productName + "を楽天市場で見る"
+  ) {
+    throw new Error("楽天の発行形式、商品名または販売先が一致しません: " + id);
+  }
+  return { html, label: match[2] };
+}
+
 export function getDeviceAffiliateLinks(
   productId: string,
   linksByProduct: DeviceAffiliateLinksByProduct = DEVICE_AFFILIATE_LINKS
@@ -87,7 +115,7 @@ export function getDeviceAffiliateLinks(
   }
 
   const configured = linksByProduct[productId];
-  if (!configured?.amazon) return null;
+  if (!configured?.amazon && !configured?.rakuten) return null;
 
   if (product.identityStatus !== "confirmed") {
     throw new Error(
@@ -95,7 +123,12 @@ export function getDeviceAffiliateLinks(
     );
   }
 
-  return {
-    amazon: validateAmazonAffiliateLink(configured.amazon, product.commerceIdentifiers?.asin)
-  };
+  const result: ResolvedDeviceAffiliateLinks = {};
+  if (configured.amazon) {
+    result.amazon = validateAmazonAffiliateLink(configured.amazon, product.commerceIdentifiers?.asin);
+  }
+  if (configured.rakuten) {
+    result.rakuten = validateRakutenLink(productId, configured.rakuten);
+  }
+  return result;
 }

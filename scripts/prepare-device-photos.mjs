@@ -1,0 +1,48 @@
+import { createHash } from "node:crypto";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+
+// 楽天アフィリエイトのリンク作成画面で選んだ写真だけをビルド用に取得する。
+// 写真の差し替えは必ず目視で再確認し、商品リンクと併せて更新する。
+export const photos = [
+  {
+    id: "audio-technica-at2035",
+    url: "https://image.rakuten.co.jp/mikidj/cabinet/item_pa/49613101047335.jpg?_ex=240x240",
+    hash: "e431a1b758e43dede21c9db7ca555710ca6c336ef5007da170ad63bd7f042eb0"
+  },
+  {
+    id: "shure-sm7db",
+    url: "https://image.rakuten.co.jp/r-kojima/cabinet/n0000000911/0042406756860_3.jpg?_ex=240x240",
+    hash: "d01501d03c18155c58813824b16d4d52acfb9c34e1429b557d2325a9f81386ed"
+  }
+];
+
+const directory = new URL("../src/assets/devices/", import.meta.url);
+const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
+
+export async function preparePhoto(photo, folder = directory, request = fetch) {
+  const file = new URL(photo.id + ".webp", folder);
+  try {
+    if (digest(await readFile(file)) === photo.hash) return;
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+  }
+  const response = await request(photo.url, {
+    headers: { Accept: "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8" },
+    redirect: "error",
+    signal: AbortSignal.timeout(30000)
+  });
+  if (!response.ok || response.headers.get("content-type")?.split(";")[0] !== "image/webp") {
+    throw new Error("商品写真を取得できません: " + photo.id);
+  }
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (digest(bytes) !== photo.hash) {
+    throw new Error("商品写真が確認済みの内容と異なります: " + photo.id);
+  }
+  await writeFile(file, bytes);
+}
+
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  await mkdir(directory, { recursive: true });
+  await Promise.all(photos.map((photo) => preparePhoto(photo)));
+}

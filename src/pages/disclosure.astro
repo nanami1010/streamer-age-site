@@ -1,7 +1,7 @@
 ---
 import { SITE_CONFIG } from "../../site.config.mjs";
 import InfoPage from "../components/InfoPage.astro";
-import { amazonDisclosure } from "../lib/affiliate-disclosure";
+import { amazonDisclosure, hasRakutenLinks } from "../lib/affiliate-disclosure";
 
 const { displayAdvertising } = SITE_CONFIG.services;
 ---
@@ -13,12 +13,19 @@ const { displayAdvertising } = SITE_CONFIG.services;
   heading="広告掲載方針・免責事項"
 >
   <h2>アフィリエイト広告の利用方針</h2>
-  {amazonDisclosure ? (
+  {hasRakutenLinks && (
+    <p>
+      当サイトは楽天アフィリエイトを利用しています。「PR」と表示した楽天市場へのリンクを経由して商品を購入すると、当サイトが紹介料を受け取ることがあります。
+      商品リンクは当サイトが選んだもので、配信者による販売店の推薦を示すものではありません。
+    </p>
+  )}
+  {amazonDisclosure && (
     <p>
       <strong>{amazonDisclosure}</strong>
       「Amazonで見る（PR）」と表示された商品リンクから購入すると、当サイトが紹介料を受け取ることがあります。
     </p>
-  ) : (
+  )}
+  {!amazonDisclosure && !hasRakutenLinks && (
     <p class="status-note">
       現在、アフィリエイト商品リンクは掲載していません。Amazon・楽天などのプログラムを導入した場合は、このページを更新します。
     </p>

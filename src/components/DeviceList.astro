@@ -2,6 +2,8 @@
 import type { Streamer } from "../lib/streamers";
 import { getDeviceAffiliateLinks } from "../config/device-affiliate-links";
 import { amazonDisclosure } from "../lib/affiliate-disclosure";
+import DeviceThumbnail from "./DeviceThumbnail.astro";
+import RakutenProductLink from "./RakutenProductLink.astro";
 import DeviceSourceDetails from "./DeviceSourceDetails.astro";
 
 type Device = NonNullable<Streamer["devices"]>[number];
@@ -34,7 +36,7 @@ const hasAffiliateLinks = devices.some((device) =>
 
     {hasAffiliateLinks && (
       <p class="affiliate-disclosure">
-        ※ 商品リンクには広告（PR）を含みます。{amazonDisclosure}
+        「PR」の商品リンクから購入すると、当サイトが紹介料を受け取ることがあります。{amazonDisclosure}
       </p>
     )}
 
@@ -57,9 +59,14 @@ const hasAffiliateLinks = devices.some((device) =>
 
             <div class="device-body">
               <div class="device-heading">
-                <span class="device-category">{device.type}</span>
-                <p class="manufacturer">{device.manufacturer}</p>
-                <h3>{device.productName}</h3>
+                <div>
+                  <span class="device-category">{device.type}</span>
+                  <p class="manufacturer">{device.manufacturer}</p>
+                  <h3>{device.productName}</h3>
+                </div>
+                {affiliateLinks?.rakuten && !device.image && (
+                  <DeviceThumbnail productId={device.productId} />
+                )}
               </div>
 
               <DeviceSourceDetails
@@ -78,6 +85,7 @@ const hasAffiliateLinks = devices.some((device) =>
                   role="group"
                   aria-label={`${device.productName}の商品リンク`}
                 >
+                  {affiliateLinks.rakuten && <RakutenProductLink link={affiliateLinks.rakuten} />}
                   {affiliateLinks.amazon && (
                     <a
                       class="purchase-link amazon"
@@ -189,7 +197,14 @@ const hasAffiliateLinks = devices.some((device) =>
     padding: 17px;
   }
 
-  .device-heading {
+  .device-heading:has(img) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .device-heading, .device-heading > div {
     min-width: 0;
   }
 
@@ -225,7 +240,7 @@ const hasAffiliateLinks = devices.some((device) =>
 
   .purchase-links {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     margin-top: 15px;
   }

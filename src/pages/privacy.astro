@@ -1,7 +1,7 @@
 ---
 import { SITE_CONFIG } from "../../site.config.mjs";
 import InfoPage from "../components/InfoPage.astro";
-import { amazonDisclosure } from "../lib/affiliate-disclosure";
+import { amazonDisclosure, hasRakutenLinks } from "../lib/affiliate-disclosure";
 
 const { analytics, displayAdvertising } = SITE_CONFIG.services;
 ---
@@ -81,6 +81,17 @@ const { analytics, displayAdvertising } = SITE_CONFIG.services;
     <p class="status-note">
       現在、Google AdSenseを含むディスプレイ広告は掲載していません。導入時にこのページを更新します。
     </p>
+  )}
+
+  {hasRakutenLinks && (
+    <section>
+      <h2>楽天市場への商品リンク</h2>
+      <p>
+        「PR」と表示された楽天市場への商品リンクには、楽天アフィリエイトを利用しています。
+        リンクを開くと、楽天グループが紹介料の計測のためにCookieなどを利用する場合があります。
+        詳しくは<a href="https://privacy.rakuten.co.jp/">楽天グループのプライバシーポリシー</a>をご確認ください。
+      </p>
+    </section>
   )}
 
   {amazonDisclosure && (

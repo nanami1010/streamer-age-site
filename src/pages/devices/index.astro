@@ -1,5 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
+import DeviceThumbnail from "../../components/DeviceThumbnail.astro";
+import RakutenProductLink from "../../components/RakutenProductLink.astro";
 import DeviceSourceDetails from "../../components/DeviceSourceDetails.astro";
 import { createDeviceCatalog } from "../../lib/device-catalog";
 import { amazonDisclosure } from "../../lib/affiliate-disclosure";
@@ -9,7 +11,7 @@ const streamers = await getValidatedStreamers();
 const devices = createDeviceCatalog(streamers);
 const usageCount = devices.reduce((total, device) => total + device.usages.length, 0);
 const hasAffiliateLinks = devices.some((device) => device.affiliateLinks);
-if (amazonDisclosure && !hasAffiliateLinks) {
+if (amazonDisclosure && !devices.some((device) => device.affiliateLinks?.amazon)) {
   throw new Error("Amazonの商品リンクに対応する使用デバイスがありません");
 }
 const categories = Array.from(new Set(devices.map((device) => device.type))).sort(
@@ -67,7 +69,7 @@ const categories = Array.from(new Set(devices.map((device) => device.type))).sor
 
       {hasAffiliateLinks && (
         <p class="affiliate-disclosure">
-          ※ 商品リンクには広告（PR）を含みます。使用情報の出典とは別のリンクです。{amazonDisclosure}
+          「PR」の商品リンクから購入すると、当サイトが紹介料を受け取ることがあります。{amazonDisclosure}
         </p>
       )}
 
@@ -81,9 +83,12 @@ const categories = Array.from(new Set(devices.map((device) => device.type))).sor
             data-device-type={device.type}
           >
             <div class="device-product-card__header">
-              <span class="device-type">{device.type}</span>
-              <p class="device-manufacturer">{device.manufacturer}</p>
-              <h3>{device.productName}</h3>
+              <div>
+                <span class="device-type">{device.type}</span>
+                <p class="device-manufacturer">{device.manufacturer}</p>
+                <h3>{device.productName}</h3>
+              </div>
+              {device.affiliateLinks?.rakuten && <DeviceThumbnail productId={device.productId} />}
             </div>
 
             <div class="device-users">
@@ -119,6 +124,7 @@ const categories = Array.from(new Set(devices.map((device) => device.type))).sor
                 role="group"
                 aria-label={`${device.productName}の商品リンク`}
               >
+                {device.affiliateLinks.rakuten && <RakutenProductLink link={device.affiliateLinks.rakuten} />}
                 {device.affiliateLinks.amazon && (
                   <a
                     class="purchase-link purchase-link--amazon"
@@ -160,7 +166,7 @@ const categories = Array.from(new Set(devices.map((device) => device.type))).sor
 
       count.textContent = String(visibleCount);
       if (disclosure) {
-        disclosure.hidden = !root.querySelector("[data-device-card]:not([hidden]) .purchase-link");
+        disclosure.hidden = !root.querySelector("[data-device-card]:not([hidden]) .purchase-links");
       }
     };
 
@@ -383,6 +389,13 @@ const categories = Array.from(new Set(devices.map((device) => device.type))).sor
     background: linear-gradient(145deg, #fff, #f8f7ff);
   }
 
+  .device-product-card__header:has(img) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
   .device-type {
     display: inline-flex;
     padding: 5px 10px;
@@ -416,7 +429,7 @@ const categories = Array.from(new Set(devices.map((device) => device.type))).sor
 
   .purchase-links {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 9px;
     padding: 0 22px 22px;
   }

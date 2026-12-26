@@ -270,8 +270,17 @@ test.describe("全配信者のプロフィール", () => {
           }
 
           await expect(card).not.toContainText("現在使用中");
-          await expect(card.locator("img")).toHaveCount(0);
           await expect(card.locator(".purchase-link")).toHaveCount(0);
+          const promoted = ["audio-technica-at2035", "shure-sm7db"].includes(device.productId);
+          await expect(card.locator("img")).toHaveCount(promoted ? 1 : 0);
+          await expect(card.locator("[data-rakuten]")).toHaveCount(promoted ? 1 : 0);
+          if (promoted) {
+            const photo = card.locator(".device-heading img.device-thumbnail");
+            await expect(photo).toHaveAttribute("src", new RegExp(device.productId));
+            await expect(photo).toHaveAttribute("alt", "");
+            await expect(card.locator("a img")).toHaveCount(0);
+            await expect(card.locator("[data-rakuten]")).toContainText(device.productName + "を楽天市場で見る");
+          }
         }
       }
 

@@ -1,0 +1,68 @@
+---
+import type { ResolvedDeviceAffiliateLinks } from "../config/device-affiliate-links";
+
+interface Props {
+  link: NonNullable<ResolvedDeviceAffiliateLinks["rakuten"]>;
+}
+const { link } = Astro.props;
+---
+
+<div class="rakuten-link" data-rakuten>
+  <span class="pr">PR</span>
+  {import.meta.env.DEV ? (
+    <span class="sample" aria-disabled="true">{link.label}</span>
+  ) : (
+    <Fragment set:html={link.html} />
+  )}
+  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 4h6v6M20 4l-9 9M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/>
+  </svg>
+</div>
+
+<style>
+  .rakuten-link {
+    position: relative;
+    min-width: 0;
+    container-type: inline-size;
+    display: flex;
+    align-items: center;
+    border: 1px solid #efcbd1;
+    border-radius: 10px;
+    background: #fff8f8;
+    color: #a11732;
+  }
+  .rakuten-link:hover { background: #ffeff0; border-color: #d797a4; }
+  .rakuten-link :global(a), .sample {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    width: 100%;
+    padding: 9px 33px 9px 43px;
+    border-radius: inherit;
+    color: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    text-align: center;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .rakuten-link :global(a:focus-visible) { outline: 3px solid #7559e8; outline-offset: 2px; }
+  .pr, svg { position: absolute; pointer-events: none; }
+  .pr {
+    left: 11px;
+    padding: 1px 5px;
+    border: 1px solid #ebbac3;
+    border-radius: 5px;
+    font-size: 10px;
+    line-height: 1.4;
+    font-weight: 800;
+  }
+  svg { right: 12px; }
+  @container (max-width: 238px) {
+    .rakuten-link :global(a), .sample { padding-inline: 36px 26px; font-size: 12px; }
+    .pr { left: 6px; }
+    svg { right: 6px; }
+  }
+</style>

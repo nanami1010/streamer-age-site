@@ -133,27 +133,26 @@ test("生年不明で月日のみ確認済みの配信者は誕生日だけを�
 });
 
 test("トップカードは許可範囲に応じて画像または頭文字を表示する", async ({ page }) => {
+  await expect(cards(page)).toHaveCount(streamers.length);
+  const avatars = await cards(page).evaluateAll((elements) =>
+    elements.map((card) => ({
+      href: card.querySelector(".streamer-card__link")?.getAttribute("href"),
+      name: card.querySelector("h2")?.textContent?.trim(),
+      images: Array.from(card.querySelectorAll(".streamer-card__avatar img"), (img) => ({
+        src: img.getAttribute("src"),
+        alt: img.getAttribute("alt")
+      })),
+      initials: card.querySelectorAll(".streamer-card__avatar > span").length
+    }))
+  );
+  const byHref = new Map(avatars.map((avatar) => [avatar.href, avatar]));
+  expect(byHref.size).toBe(streamers.length);
   for (const streamer of streamers) {
-    const card = cardFor(page, streamer);
-    const profileImage = getDisplayProfileImage(
-      streamer.profileImage,
-      "homeCard"
-    );
-
-    if (profileImage) {
-      await expect(card.locator(".streamer-card__avatar img")).toHaveAttribute(
-        "src",
-        profileImage.src
-      );
-      await expect(card.locator(".streamer-card__avatar img")).toHaveAttribute(
-        "alt",
-        profileImage.alt
-      );
-      await expect(card.locator(".streamer-card__avatar > span")).toHaveCount(0);
-    } else {
-      await expect(card.locator(".streamer-card__avatar img")).toHaveCount(0);
-      await expect(card.locator(".streamer-card__avatar > span")).toHaveCount(1);
-    }
+    const image = getDisplayProfileImage(streamer.profileImage, "homeCard");
+    const avatar = byHref.get("/streamers/" + streamer.slug + "/");
+    expect(avatar?.name, streamer.slug).toBe(streamer.name);
+    expect(avatar?.images, streamer.slug).toEqual(image ? [{ src: image.src, alt: image.alt }] : []);
+    expect(avatar?.initials, streamer.slug).toBe(image ? 0 : 1);
   }
 });
 

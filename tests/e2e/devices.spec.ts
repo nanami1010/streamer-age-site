@@ -172,11 +172,51 @@ test("詳細を開かずに配信者ごとの使用情報日を表示する", as
   );
 });
 
-test("提携リンク未登録時は購入ボタンとPR表記を表示しない", async ({ page }) => {
+test("楽天のPR表示がマイク2製品に限定され、絞り込みに追従する", async ({ page }) => {
   await page.goto("/devices/");
+  const notice = page.locator(".affiliate-disclosure");
+  const items = page.locator("[data-device-card]:visible [data-rakuten]");
+  await expect(items).toHaveCount(2);
+  await expect(notice).toBeVisible();
+  for (const type of ["マウス", "マイク", "モニター", ""]) {
+    await page.locator("[data-device-filter]").selectOption(type);
+    const matching = !type || type === "マイク";
+    await expect(items).toHaveCount(matching ? 2 : 0);
+    await expect(page.locator("[data-device-card]:visible .device-thumbnail")).toHaveCount(matching ? 2 : 0);
+    await expect(notice).toBeVisible({ visible: matching });
+  }
+  await expect(items.locator(".pr")).toHaveText(["PR", "PR"]);
+  await expect(items.locator(".sample")).toHaveCount(2);
+  await expect(page.locator("a[rel~=sponsored]")).toHaveCount(0);
+});
 
-  await expect(page.locator(".purchase-link")).toHaveCount(0);
-  await expect(page.locator(".affiliate-disclosure")).toHaveCount(0);
+test("楽天の写真は2製品の名前の右に収め、出典と購入リンクの位置を保つ", async ({ page }) => {
+  await page.goto("/devices/");
+  await page.locator("[data-device-filter]").selectOption("マイク");
+  await expect(page.locator(".device-thumbnail")).toHaveCount(2);
+  for (const id of ["audio-technica-at2035", "shure-sm7db"]) {
+    const card = page.locator('[data-device-product-id="' + id + '"]');
+    const photo = card.locator(".device-thumbnail");
+    await expect(photo).toHaveAttribute("src", new RegExp(id));
+    await photo.scrollIntoViewIfNeeded();
+    await photo.evaluate((el: HTMLImageElement) => el.decode());
+    for (const width of [320, 390, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      const layout = await card.evaluate((el) => {
+        const rect = (selector: string) => el.querySelector(selector)!.getBoundingClientRect();
+        const img = rect(".device-thumbnail");
+        return {
+          separate: rect("h3").right < img.left && img.bottom <= rect(".device-users").top,
+          width: img.width,
+          height: img.height,
+          local: new URL(el.querySelector("img")!.src).origin === location.origin
+        };
+      });
+      expect(layout.separate && layout.local).toBe(true);
+      expect(layout.width).toBeLessThanOrEqual(80);
+      expect(layout.height).toBe(layout.width);
+    }
+  }
 });
 
 test("SE846の出典とSE535への誤購入導線を分離する", async ({ page }) => {

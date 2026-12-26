@@ -34,7 +34,18 @@ export function getAmazonDisclosure(
   return `Amazonのアソシエイトとして、${name}は適格販売により収入を得ています。`;
 }
 
+const programs = SITE_CONFIG.services.affiliatePrograms;
+const entries = Object.entries(DEVICE_AFFILIATE_LINKS);
+const amazonLinks = Object.fromEntries(entries.filter(([, link]) => link?.amazon));
 export const amazonDisclosure = getAmazonDisclosure(
-  SITE_CONFIG.services.affiliatePrograms,
-  DEVICE_AFFILIATE_LINKS
+  programs.filter((p): p is AmazonProgram => p.id === "amazon"),
+  amazonLinks
 );
+
+export const hasRakutenLinks = entries.some(([, link]) => link?.rakuten);
+if (hasRakutenLinks !== programs.some((p) => p.id === "rakuten")) {
+  throw new Error("楽天の参加設定と商品リンクを確認してください");
+}
+for (const [productId] of entries) {
+  if (!getDeviceAffiliateLinks(productId)) throw new Error("商品リンクが未設定です: " + productId);
+}
