@@ -172,12 +172,41 @@ test("詳細を開かずに配信者ごとの使用情報日を表示する", as
   );
 });
 
+test("配信者の読み・製品名・型番を種類と組み合わせて絞り込める", async ({ page }) => {
+  await page.goto("/devices/");
+  const query = page.getByRole("searchbox", { name: "配信者名・製品名・型番" });
+  const filter = page.locator("[data-device-filter]");
+  const visible = page.locator("[data-device-card]:visible");
+  const clear = page.getByRole("button", { name: "条件をクリア" });
+  await expect(clear).toBeDisabled();
+  for (const text of ["タイヨウ　マウス", "ｔａ１ｙｏ　ＳＵＰＥＲＳＴＲＩＫＥ", "GPPD004WLSTRK", "G-PPD-004WL-STRK"]) {
+    await query.fill(text);
+    await expect(visible).toHaveCount(1);
+    await expect(visible).toHaveAttribute("data-device-product-id", "logicool-pro-x2-superstrike");
+  }
+  await filter.selectOption("マイク");
+  await expect(page.locator("[data-device-count]")).toHaveText("0");
+  await expect(page.locator("[data-device-empty]")).toBeVisible();
+  await expect(page.locator(".affiliate-disclosure")).toBeHidden();
+  await query.fill("ＳＰＹＧＥＡ ＡＴ２０３５");
+  await expect(visible).toHaveCount(1);
+  await expect(visible).toContainText("shomaru7");
+  await expect(page.locator(".affiliate-disclosure")).toBeVisible();
+  await expect(page).toHaveURL(/\/devices\/$/);
+  await clear.click();
+  await expect(query).toBeFocused();
+  await expect(query).toHaveValue("");
+  await expect(filter).toHaveValue("");
+  await expect(visible).toHaveCount(57);
+  await expect(page.locator("[data-device-empty]")).toBeHidden();
+});
+
 test("購入先と広告開示が対象製品の絞り込みに追従する", async ({ page }) => {
   await page.goto("/devices/");
   const notice = page.locator(".affiliate-disclosure");
   const visible = page.locator("[data-device-card]:visible");
   for (const [type, rakuten, amazon] of [
-    ["マウス", 0, 0], ["マイク", 2, 2], ["モニター", 1, 0], ["", 3, 2]
+    ["イヤホン", 0, 0], ["マウス", 1, 1], ["マイク", 2, 2], ["モニター", 1, 1], ["", 4, 4]
   ] as const) {
     await page.locator("[data-device-filter]").selectOption(type);
     await expect(visible.locator("[data-rakuten]")).toHaveCount(rakuten);
@@ -186,15 +215,15 @@ test("購入先と広告開示が対象製品の絞り込みに追従する", as
     await expect(notice).toBeVisible({ visible: rakuten + amazon > 0 });
     await expect(notice.locator("[data-amazon-disclosure]")).toBeVisible({ visible: amazon > 0 });
   }
-  await expect(visible.locator(".purchase-links .pr")).toHaveText(Array(5).fill("PR"));
-  await expect(visible.locator('.sample[aria-disabled="true"]')).toHaveCount(5);
+  await expect(visible.locator(".purchase-links .pr")).toHaveText(Array(8).fill("PR"));
+  await expect(visible.locator('.sample[aria-disabled="true"]')).toHaveCount(8);
   await expect(page.locator("a[rel~=sponsored]")).toHaveCount(0);
 });
 
-test("楽天の写真は3製品の名前の右に収め、出典と購入リンクの位置を保つ", async ({ page }) => {
+test("楽天の写真は4製品の名前の右に収め、出典と購入リンクの位置を保つ", async ({ page }) => {
   await page.goto("/devices/");
-  await expect(page.locator(".device-thumbnail")).toHaveCount(3);
-  for (const id of ["audio-technica-at2035", "shure-sm7db", "benq-zowie-xl2566x-plus"]) {
+  await expect(page.locator(".device-thumbnail")).toHaveCount(4);
+  for (const id of ["audio-technica-at2035", "shure-sm7db", "benq-zowie-xl2566x-plus", "logicool-pro-x2-superstrike"]) {
     const card = page.locator('[data-device-product-id="' + id + '"]');
     const photo = card.locator(".device-thumbnail");
     await expect(photo).toHaveAttribute("src", new RegExp(id));

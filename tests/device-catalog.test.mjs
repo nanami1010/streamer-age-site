@@ -443,17 +443,17 @@ test("商品同一性が未確認の製品にはAmazonリンクを設定でき�
   );
 });
 
-test("Amazonは対象マイクの単品ASINに限定し、広告開示と登録を揃える", () => {
-  const ids = ["audio-technica-at2035", "shure-sm7db"];
+test("Amazonは対象4製品の単品ASINに限定し、広告開示と登録を揃える", () => {
+  const ids = ["audio-technica-at2035", "benq-zowie-xl2566x-plus", "logicool-pro-x2-superstrike", "shure-sm7db"];
   assert.deepEqual(Object.keys(DEVICE_AFFILIATE_LINKS).filter(id => DEVICE_AFFILIATE_LINKS[id].amazon).sort(), ids);
   assert.equal(amazonDisclosure, "Amazonのアソシエイトとして、STREAMER AGEは適格販売により収入を得ています。");
   for (const [index, id] of ids.entries()) {
-    const asin = ["B092HZTM47", "B0CCSVYWMH"][index];
+    const asin = ["B092HZTM47", "B0DJQG25DW", "B0GGWQ7HZ2", "B0CCSVYWMH"][index];
     const issued = new URL(getDeviceAffiliateLinks(id).amazon);
     assert.equal(issued.origin, "https://www.amazon.co.jp");
     assert.equal(issued.pathname, "/dp/" + asin);
     assert.equal(getDeviceProduct(id).commerceIdentifiers.asin, asin);
-    const other = DEVICE_AFFILIATE_LINKS[ids[1 - index]].amazon;
+    const other = DEVICE_AFFILIATE_LINKS[ids[(index + 1) % ids.length]].amazon;
     assert.throws(() => getDeviceAffiliateLinks(id, { [id]: { amazon: other } }), /ASIN/);
   }
 });
@@ -483,12 +483,18 @@ test("楽天は確認した製品、店舗、商品番号と発行形式の組�
   const id = "audio-technica-at2035";
   const html = DEVICE_AFFILIATE_LINKS[id].rakuten;
   const other = DEVICE_AFFILIATE_LINKS["shure-sm7db"].rakuten;
-  assert.deepEqual(Object.keys(DEVICE_AFFILIATE_LINKS).sort(), [id, "benq-zowie-xl2566x-plus", "shure-sm7db"]);
+  assert.deepEqual(Object.keys(DEVICE_AFFILIATE_LINKS).sort(), [id, "benq-zowie-xl2566x-plus", "logicool-pro-x2-superstrike", "shure-sm7db"]);
   assert.equal(getDeviceAffiliateLinks(id).rakuten.label, "AT2035を楽天市場で見る");
   const monitorId = "benq-zowie-xl2566x-plus";
   const monitor = DEVICE_AFFILIATE_LINKS[monitorId].rakuten;
   assert.throws(() => getDeviceAffiliateLinks(monitorId, {
     [monitorId]: { rakuten: monitor.replace("monitor-xl2566xplus", "monitor-xl2566k") }
+  }), /楽天/);
+  const mouseId = "logicool-pro-x2-superstrike";
+  const mouse = DEVICE_AFFILIATE_LINKS[mouseId].rakuten;
+  assert.equal(getDeviceProduct(mouseId).commerceIdentifiers.modelNumber, "G-PPD-004WL-STRK");
+  assert.throws(() => getDeviceAffiliateLinks(mouseId, {
+    [mouseId]: { rakuten: mouse.replace("g-ppd-004wl-strk", "g-ppd-004wl-strkda") }
   }), /楽天/);
   for (const rakuten of [
     html.replace("mikidj", "different"),
@@ -504,13 +510,15 @@ test("楽天は確認した製品、店舗、商品番号と発行形式の組�
   }
 });
 
-test("全HTMLで楽天3製品・Amazon2製品の発行リンクと掲載先を照合する", () => {
+test("全HTMLで楽天・Amazon各4製品の発行リンクと掲載先を照合する", () => {
   const root = new URL("../dist/client/", import.meta.url);
   const at = DEVICE_AFFILIATE_LINKS["audio-technica-at2035"].rakuten;
   const sm = DEVICE_AFFILIATE_LINKS["shure-sm7db"].rakuten;
   const monitor = DEVICE_AFFILIATE_LINKS["benq-zowie-xl2566x-plus"].rakuten;
+  const mouse = DEVICE_AFFILIATE_LINKS["logicool-pro-x2-superstrike"].rakuten;
   const pages = new Map([
-    ["devices/index.html", [at, sm, monitor]],
+    ["devices/index.html", [at, sm, monitor, mouse]],
+    ["streamers/ta1yo/index.html", [mouse]],
     ["streamers/laz/index.html", [monitor]],
     ["streamers/shomaru7/index.html", [at]],
     ["streamers/spygea/index.html", [at]],
@@ -535,7 +543,7 @@ test("全HTMLで楽天3製品・Amazon2製品の発行リンクと掲載先を�
     if (amazon.length || ["index.html", "disclosure/index.html"].includes(key)) {
       assert.ok(content.includes(amazonDisclosure), key);
     }
-    if (key === "streamers/laz/index.html") assert.ok(!content.includes(amazonDisclosure), key);
+    if (key.startsWith("streamers/") && !amazon.length) assert.ok(!content.includes(amazonDisclosure), key);
     pages.delete(key);
   }
   assert.equal(pages.size, 0);

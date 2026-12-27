@@ -1,6 +1,7 @@
 ---
 import at2035 from "../assets/devices/audio-technica-at2035.webp";
 import xl2566xPlus from "../assets/devices/benq-zowie-xl2566x-plus.webp";
+import superstrike from "../assets/devices/logicool-pro-x2-superstrike.webp";
 import sm7db from "../assets/devices/shure-sm7db.webp";
 
 interface Props {
@@ -12,6 +13,7 @@ const { productId } = Astro.props;
 const photos: Record<string, typeof at2035> = {
   "audio-technica-at2035": at2035,
   "benq-zowie-xl2566x-plus": xl2566xPlus,
+  "logicool-pro-x2-superstrike": superstrike,
   "shure-sm7db": sm7db
 };
 const photo = photos[productId];

@@ -23,6 +23,23 @@ const { streamer } = Astro.props as { streamer: Streamer };
 
 const age = calculateAge(streamer.birthDate);
 const schoolYear = getSchoolYear(streamer.birthDate);
+// 年齢はページ表示時に再計算するため、検索結果に残る説明には固定の年齢を入れない。
+const birthday = formatBirthday(streamer.birthDate, streamer.birthMonthDay);
+const profileTopic = streamer.birthDate
+  ? "年齢・生年月日・同学年"
+  : streamer.birthMonthDay ? "誕生日・プロフィール" : "プロフィール・活動情報";
+const birthdaySummary = streamer.birthDate
+  ? `${streamer.name}は${birthday}生まれ。現在の年齢と、同じ学年（${schoolYear}年度生まれ）の配信者を確認できます。`
+  : streamer.birthMonthDay
+    ? `${streamer.name}の誕生日は${birthday}です。生年と年齢は未確認です。`
+    : `${streamer.name}の生年月日と年齢は未確認です。`;
+const profileSummary = [
+  birthdaySummary,
+  streamer.affiliation ? `所属は${streamer.affiliation}です。` : "",
+  streamer.devices?.length
+    ? `使用デバイス${streamer.devices.length}件と情報の出典も掲載しています。`
+    : ""
+].join("");
 const initial = streamer.name.trim().charAt(0).toUpperCase();
 const profileImage = getDisplayProfileImage(
   streamer.profileImage,
@@ -41,8 +58,8 @@ const birthdaySources = birthdaySourceField
 ---
 
 <Layout
-  title={`${streamer.name}の年齢・プロフィール | STREAMER AGE`}
-  description={`${streamer.name}の年齢・誕生日・プロフィール・使用デバイスを紹介します。`}
+  title={`${streamer.name}の${profileTopic} | STREAMER AGE`}
+  description={profileSummary}
   canonicalPath={`/streamers/${streamer.slug}/`}
   ogType="profile"
   image={ogpImage?.src}

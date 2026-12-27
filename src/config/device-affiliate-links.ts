@@ -39,7 +39,18 @@ export const DEVICE_AFFILIATE_LINKS: DeviceAffiliateLinksByProduct = Object.free
     rakuten: '<a href="https://hb.afl.rakuten.co.jp/ichiba/5b6dd5f5.b08f4679.5b6dd5f6.8b90282d/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fmikidj%2F4961310104733%2F&link_type=text&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJ0ZXh0Iiwic2l6ZSI6IjI0MHgyNDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MSwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9" target="_blank" rel="nofollow sponsored noopener" style="word-wrap:break-word;">AT2035を楽天市場で見る</a>'
   },
   "benq-zowie-xl2566x-plus": {
+    amazon: {
+      url: "https://www.amazon.co.jp/dp/B0DJQG25DW?th=1&linkCode=ll2&tag=streamerage-22&linkId=1c9048feaf8ebf041164f18cfa016b30&ref_=as_li_ss_tl",
+      issuedBy: "associates-toolbar"
+    },
     rakuten: '<a href="https://hb.afl.rakuten.co.jp/ichiba/5b8408a3.d480770d.5b8408a4.e92addb2/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbenq-directshop%2Fmonitor-xl2566xplus%2F&link_type=text&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJ0ZXh0Iiwic2l6ZSI6IjI0MHgyNDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MCwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9" target="_blank" rel="nofollow sponsored noopener" style="word-wrap:break-word;">XL2566X+を楽天市場で見る</a>'
+  },
+  "logicool-pro-x2-superstrike": {
+    amazon: {
+      url: "https://www.amazon.co.jp/dp/B0GGWQ7HZ2?th=1&linkCode=ll2&tag=streamerage-22&linkId=f1a5f75f6df7780eb25cf48f311089d7&ref_=as_li_ss_tl",
+      issuedBy: "associates-toolbar"
+    },
+    rakuten: '<a href="https://hb.afl.rakuten.co.jp/ichiba/5b8b8998.d4ccf450.5b8b8999.032f3625/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Flogicool%2Fg-ppd-004wl-strk%2F&link_type=text&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJ0ZXh0Iiwic2l6ZSI6IjI0MHgyNDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MCwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9" target="_blank" rel="nofollow sponsored noopener" style="word-wrap:break-word;">PRO X2 SUPERSTRIKEを楽天市場で見る</a>'
   },
   "shure-sm7db": {
     amazon: {
@@ -97,6 +108,7 @@ function validateAmazonAffiliateLink(
 const rakutenShops: Partial<Record<DeviceProductId, string>> = {
   "audio-technica-at2035": "mikidj",
   "benq-zowie-xl2566x-plus": "benq-directshop",
+  "logicool-pro-x2-superstrike": "logicool",
   "shure-sm7db": "r-kojima"
 };
 

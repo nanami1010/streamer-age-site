@@ -1,5 +1,18 @@
 # STREAMER AGE アフィリエイト掲載記録と導入前監査
 
+## 2026年12月27日　マウスとモニターの掲載先確認
+
+デバイス一覧と該当プロフィールで、次の3リンクを追加する。合計は4製品、楽天市場4件、Amazon.co.jp 4件。店舗の確認日は使用確認日や公開コマンドの更新日には反映しない。
+
+| 製品 | 対象のプロフィール | 楽天市場 | Amazon.co.jp |
+| --- | --- | --- | --- |
+| Logicool G PRO X2 SUPERSTRIKE | ta1yo | [ロジクール公式ストア](https://item.rakuten.co.jp/logicool/g-ppd-004wl-strk/) | [B0GGWQ7HZ2](https://www.amazon.co.jp/dp/B0GGWQ7HZ2) |
+| ZOWIE XL2566X+ | Laz | 既存の直販店を維持 | [B0DJQG25DW](https://www.amazon.co.jp/dp/B0DJQG25DW) |
+
+- SUPERSTRIKE は G-PPD-004WL-STRK の単品。楽天のリンク作成画面で選択した商品写真を楽天リンクと同じカードに表示する。
+- XL2566X+ は24.1インチ・400 Hzのモデルを確認した。
+- shomaru7 の白い SUPERLIGHT 2 は、調べた候補が中古品、売り切れ、取り寄せだったため今回は見送った。
+
 ## 2026年12月26日　Amazon単品2件と楽天公式店1件の追加案
 
 デバイス一覧と4名のプロフィールで、次の組み合わせを使う。購入先の確認日は配信者の使用確認日とは別に管理する。

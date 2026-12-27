@@ -1,4 +1,5 @@
 ---
+import { normalizeSearchText, createStreamerSearchIndex } from "../../utils/search";
 import Layout from "../../layouts/Layout.astro";
 import DeviceThumbnail from "../../components/DeviceThumbnail.astro";
 import DeviceProductLink from "../../components/DeviceProductLink.astro";
@@ -9,6 +10,10 @@ import { getValidatedStreamers } from "../../lib/streamers";
 
 const streamers = await getValidatedStreamers();
 const devices = createDeviceCatalog(streamers);
+const names = new Map(streamers.map((s) => [s.slug, createStreamerSearchIndex(s)]));
+const streamerCount = new Set(devices.flatMap((device) =>
+  device.usages.map((usage) => usage.streamerSlug)
+)).size;
 const usageCount = devices.reduce((total, device) => total + device.usages.length, 0);
 const hasAffiliateLinks = devices.some((device) => device.affiliateLinks);
 if (amazonDisclosure && !devices.some((device) => device.affiliateLinks?.amazon)) {
@@ -21,7 +26,7 @@ const categories = Array.from(new Set(devices.map((device) => device.type))).sor
 
 <Layout
   title="配信者の使用デバイス一覧 | STREAMER AGE"
-  description="配信者が使用したことを確認できたマウス・キーボード・モニターなどをまとめています。"
+  description={`配信者${streamerCount}名の使用デバイス${devices.length}製品を、配信者名や型番で検索できます。マウス、マイク、モニターなどの使用記録を出典と日付付きで掲載しています。`}
   canonicalPath="/devices/"
 >
   <main class="devices-page" data-device-catalog>
@@ -30,7 +35,7 @@ const categories = Array.from(new Set(devices.map((device) => device.type))).sor
         <p class="devices-hero__eyebrow">STREAMER DEVICES</p>
         <h1 id="devices-heading">配信者の使用デバイス一覧</h1>
         <p class="devices-hero__lead">
-          配信者が使用したことを確認できたマウス・キーボード・モニターなどをまとめています。
+          配信者{streamerCount}名の使用記録から、マウスやマイク、モニターなどを探せます。
         </p>
         <p class="devices-hero__note">
           掲載内容は各出典の日付時点の使用情報です。現在も使用しているとは限りません。
@@ -59,13 +64,24 @@ const categories = Array.from(new Set(devices.map((device) => device.type))).sor
         </p>
       </div>
 
-      <div class="device-filter">
-        <label for="device-category-filter">デバイスの種類</label>
-        <select id="device-category-filter" data-device-filter>
-          <option value="">すべての種類</option>
-          {categories.map((category) => <option value={category}>{category}</option>)}
-        </select>
+      <div class="device-filter" role="search" aria-label="使用デバイス">
+        <div>
+          <label for="device-keyword">配信者名・製品名・型番</label>
+          <input id="device-keyword" type="search" data-device-keyword
+            placeholder="例　Laz、SUPERSTRIKE、SM7dB" autocomplete="off" maxlength="100" />
+        </div>
+        <div>
+          <label for="device-category-filter">デバイスの種類</label>
+          <select id="device-category-filter" data-device-filter>
+            <option value="">すべての種類</option>
+            {categories.map((category) => <option value={category}>{category}</option>)}
+          </select>
+        </div>
+        <button type="button" data-device-clear>条件をクリア</button>
       </div>
+      <p class="device-empty" data-device-empty hidden>
+        該当する製品がありません。キーワードを短くするか、種類を変更してください。
+      </p>
 
       {hasAffiliateLinks && (
         <p class="affiliate-disclosure">
@@ -81,6 +97,11 @@ const categories = Array.from(new Set(devices.map((device) => device.type))).sor
             data-device-card
             data-device-product-id={device.productId}
             data-device-type={device.type}
+            data-device-search={normalizeSearchText([
+              device.type, device.manufacturer, device.productName,
+              device.commerceIdentifiers?.modelNumber,
+              ...device.usages.map((usage) => names.get(usage.streamerSlug))
+            ].join("|")).replaceAll("-", "")}
           >
             <div class="device-product-card__header">
               <div>
@@ -138,8 +159,13 @@ const categories = Array.from(new Set(devices.map((device) => device.type))).sor
 </Layout>
 
 <script>
+  import { normalizeSearchText } from "../../utils/search";
+
   document.querySelectorAll<HTMLElement>("[data-device-catalog]").forEach((root) => {
     const filter = root.querySelector<HTMLSelectElement>("[data-device-filter]");
+    const keyword = root.querySelector<HTMLInputElement>("[data-device-keyword]");
+    const clear = root.querySelector<HTMLButtonElement>("[data-device-clear]");
+    const empty = root.querySelector<HTMLElement>("[data-device-empty]");
     const count = root.querySelector<HTMLElement>("[data-device-count]");
     const disclosure = root.querySelector<HTMLElement>(".affiliate-disclosure");
     const amazonNotice = root.querySelector<HTMLElement>("[data-amazon-disclosure]");
@@ -147,18 +173,25 @@ const categories = Array.from(new Set(devices.map((device) => device.type))).sor
       root.querySelectorAll<HTMLElement>("[data-device-card]")
     );
 
-    if (!filter || !count) return;
+    if (!filter || !count || !keyword || !clear || !empty) return;
 
     const updateResults = () => {
+      // 検索語はブラウザ内で照合し、URLや解析イベントに含めない。
+      const terms = keyword.value.split(/\s+/)
+        .map((term) => normalizeSearchText(term).replaceAll("-", ""))
+        .filter(Boolean);
       let visibleCount = 0;
 
       for (const card of cards) {
-        const visible = !filter.value || card.dataset.deviceType === filter.value;
+        const visible = (!filter.value || card.dataset.deviceType === filter.value) &&
+          terms.every((term) => card.dataset.deviceSearch?.includes(term));
         card.hidden = !visible;
         if (visible) visibleCount += 1;
       }
 
       count.textContent = String(visibleCount);
+      empty.hidden = visibleCount !== 0;
+      clear.disabled = !keyword.value && !filter.value;
       if (amazonNotice) {
         amazonNotice.hidden = !root.querySelector("[data-device-card]:not([hidden]) [data-amazon]");
       }
@@ -167,6 +200,13 @@ const categories = Array.from(new Set(devices.map((device) => device.type))).sor
       }
     };
 
+    clear.addEventListener("click", () => {
+      keyword.value = "";
+      filter.value = "";
+      updateResults();
+      keyword.focus();
+    });
+    keyword.addEventListener("input", updateResults);
     filter.addEventListener("change", updateResults);
     updateResults();
   });
@@ -315,7 +355,10 @@ const categories = Array.from(new Set(devices.map((device) => device.type))).sor
   }
 
   .device-filter {
-    max-width: 360px;
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(190px, 1fr) auto;
+    align-items: end;
+    gap: 16px;
     margin-bottom: 24px;
     padding: 18px;
     border: 1px solid var(--color-border);
@@ -332,7 +375,9 @@ const categories = Array.from(new Set(devices.map((device) => device.type))).sor
     font-weight: 700;
   }
 
+  .device-filter input,
   .device-filter select {
+    min-width: 0;
     width: 100%;
     min-height: 46px;
     padding: 10px 38px 10px 13px;
@@ -343,6 +388,45 @@ const categories = Array.from(new Set(devices.map((device) => device.type))).sor
     font: inherit;
   }
 
+  .device-filter input {
+    padding-right: 12px;
+    font-size: 16px;
+  }
+
+  .device-filter button {
+    min-height: 46px;
+    border: 1px solid #ddd6fe;
+    border-radius: 11px;
+    padding: 8px 16px;
+    color: #5842bd;
+    background: var(--color-purple-soft);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .device-filter button:disabled {
+    color: #64748b;
+    background: #f8fafc;
+    border-color: #e2e8f0;
+    cursor: default;
+  }
+
+  .device-empty {
+    padding: 24px 0;
+    text-align: center;
+    color: #475569;
+  }
+
+  @media (max-width: 760px) {
+    .device-filter {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+  }
+
+  .device-filter button:focus-visible,
+  .device-filter input:focus,
   .device-filter select:focus {
     border-color: var(--color-purple);
     outline: 3px solid rgb(117 89 232 / 22%);
@@ -368,6 +452,7 @@ const categories = Array.from(new Set(devices.map((device) => device.type))).sor
   }
 
   .device-product-card {
+    scroll-margin-top: 84px;
     min-width: 0;
     overflow: hidden;
     border: 1px solid var(--color-border);
@@ -392,6 +477,8 @@ const categories = Array.from(new Set(devices.map((device) => device.type))).sor
     justify-content: space-between;
     gap: 12px;
   }
+
+  .device-product-card__header > div { min-width: 0; overflow-wrap: anywhere; }
 
   .device-type {
     display: inline-flex;
@@ -503,10 +590,6 @@ const categories = Array.from(new Set(devices.map((device) => device.type))).sor
 
     .devices-content__heading {
       align-items: center;
-    }
-
-    .device-filter {
-      max-width: none;
     }
 
     .device-catalog-grid {

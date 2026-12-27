@@ -3,6 +3,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SITE_CONFIG, shouldIncludeInSitemap } from "../site.config.mjs";
+import { formatBirthday } from "../src/utils/birthday.ts";
 import { getSchoolYear } from "../src/utils/generation.ts";
 import {
   createRobotsTxt,
@@ -91,6 +92,25 @@ assert.ok(robotsTxt.includes("Sitemap: https://streamerage.jp/sitemap-index.xml"
 const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
 const expectedSitemapUrls = [];
 const streamerDirectory = new URL("../src/data/streamers/", import.meta.url);
+for (const name of readdirSync(streamerDirectory).filter(name => name.endsWith(".json"))) {
+  const person = JSON.parse(readFileSync(new URL(name, streamerDirectory), "utf8"));
+  const html = readFileSync(new URL(`../dist/client/streamers/${person.slug}/index.html`, import.meta.url), "utf8");
+  const title = html.match(/<title>([^<]+)<\/title>/)?.[1] ?? "";
+  const description = html.match(/<meta name="description" content="([^"]+)"/)?.[1] ?? "";
+  const birthday = formatBirthday(person.birthDate, person.birthMonthDay);
+  assert.doesNotMatch(description, /\d+歳/, name);
+  assert.equal(description.includes("使用デバイス"), Boolean(person.devices?.length), name);
+  if (person.birthDate) {
+    assert.ok(title.includes("年齢・生年月日・同学年"), name);
+    assert.ok(description.includes(birthday + "生まれ"), name);
+    assert.ok(description.includes(getSchoolYear(person.birthDate) + "年度生まれ"), name);
+  } else {
+    assert.ok(!title.includes("年齢") && !description.includes("年度生まれ"), name);
+    assert.ok(description.includes("未確認"), name);
+    if (person.birthMonthDay) assert.ok(description.includes(birthday), name);
+  }
+}
+
 const generationYears = new Set(
   readdirSync(streamerDirectory)
     .filter((name) => name.endsWith(".json"))

@@ -123,6 +123,7 @@ export const DEVICE_PRODUCTS = Object.freeze([
   defineProduct("zenaim-60", "キーボード", "ZENAIM", "ZENAIM 60%"),
   defineProduct("benq-zowie-xl2566x-plus", "モニター", "BenQ ZOWIE", "XL2566X+", "confirmed", {
     modelNumber: "XL2566X+",
+    asin: "B0DJQG25DW",
     rakutenProductCode: "monitor-xl2566xplus"
   }),
   defineProduct("vaxee-pd155-plus", "マウスパッド", "VAXEE", "PD155+"),
@@ -202,7 +203,13 @@ export const DEVICE_PRODUCTS = Object.freeze([
     "logicool-pro-x2-superstrike",
     "マウス",
     "Logicool G",
-    "PRO X2 SUPERSTRIKE"
+    "PRO X2 SUPERSTRIKE",
+    "confirmed",
+    {
+      modelNumber: "G-PPD-004WL-STRK",
+      asin: "B0GGWQ7HZ2",
+      rakutenProductCode: "g-ppd-004wl-strk"
+    }
   ),
   defineProduct("shure-mv7", "マイク", "Shure", "MV7"),
   defineProduct("hitscan-hyperlight", "マウス", "Hitscan", "Hyperlight"),
