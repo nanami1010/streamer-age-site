@@ -97,6 +97,11 @@ const birthdaySources = birthdaySourceField
                 <p>別名：{streamer.aliases.join("・")}</p>
               )}
               <p>所属：{streamer.affiliation ?? "なし"}</p>
+              {Boolean(streamer.devices?.length) && (
+                <a class="device-jump" href="#devices">
+                  使用デバイス{streamer.devices?.length}件を見る <span aria-hidden="true">↓</span>
+                </a>
+              )}
             </div>
           </div>
         </div>
@@ -199,7 +204,7 @@ const birthdaySources = birthdaySourceField
         </section>
       </div>
 
-      <section class="section-card section-card--wide">
+      <section id="devices" class="section-card section-card--wide">
         <div class="section-heading">
           <p>DEVICES</p>
           <h2>使用デバイス</h2>
@@ -376,6 +381,19 @@ const birthdaySources = birthdaySourceField
     letter-spacing: -0.04em;
     line-height: 1.08;
   }
+
+  #devices { scroll-margin-top: 88px; }
+
+  .device-jump {
+    color: #fff;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    padding-block: 5px;
+    margin-block: -5px;
+  }
+
+  .device-jump:hover { color: #b9fff5; }
 
   .profile-hero__meta {
     display: flex;

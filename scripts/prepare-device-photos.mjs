@@ -24,6 +24,16 @@ export const photos = [
     id: "logicool-pro-x2-superstrike",
     url: "https://thumbnail.image.rakuten.co.jp/@0_mall/logicool/cabinet/white/g-ppd-004wl-strk.jpg?_ex=240x240",
     hash: "1ff166982d2688767dbd6b3d2bce3a7bee824d95220739e71f2f4a6542b893cd"
+  },
+  {
+    id: "sony-inzone-buds-wf-g700n",
+    url: "https://thumbnail.image.rakuten.co.jp/@0_mall/akindo/cabinet/l51/wf-g700n-v.jpg?_ex=240x240",
+    hash: "a7f5c38a9515b3ecd4c0a88ef8c626a88fb0c6e334388a526da6c442f901fac3"
+  },
+  {
+    id: "sony-inzone-m10s-ii-sdm-27q102",
+    url: "https://image.rakuten.co.jp/tanaka-denki/cabinet/sony/consumergoods/inzone-m10s-1.jpg?_ex=240x240",
+    hash: "90a5a71bbefef311b2488b8b28766cd7628d2c7c1bf74cde084840e7d52e9d25"
   }
 ];
 

@@ -1,5 +1,6 @@
 import {
   getDeviceProduct,
+  getDeviceLabel,
   isDeviceProductId,
   type DeviceProductId
 } from "./device-products.ts";
@@ -51,6 +52,16 @@ export const DEVICE_AFFILIATE_LINKS: DeviceAffiliateLinksByProduct = Object.free
       issuedBy: "associates-toolbar"
     },
     rakuten: '<a href="https://hb.afl.rakuten.co.jp/ichiba/5b8b8998.d4ccf450.5b8b8999.032f3625/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Flogicool%2Fg-ppd-004wl-strk%2F&link_type=text&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJ0ZXh0Iiwic2l6ZSI6IjI0MHgyNDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MCwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9" target="_blank" rel="nofollow sponsored noopener" style="word-wrap:break-word;">PRO X2 SUPERSTRIKEを楽天市場で見る</a>'
+  },
+  "sony-inzone-buds-wf-g700n": {
+    rakuten: '<a href="https://hb.afl.rakuten.co.jp/ichiba/5b8ccdb9.6e0d22d9.5b8ccdba.16ba1c64/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fakindo%2Fwf-g700n-v%2F&link_type=text&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJ0ZXh0Iiwic2l6ZSI6IjI0MHgyNDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MCwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9" target="_blank" rel="nofollow sponsored noopener" style="word-wrap:break-word;">INZONE Buds Glass Purpleを楽天市場で見る</a>'
+  },
+  "sony-inzone-m10s-ii-sdm-27q102": {
+    amazon: {
+      url: "https://www.amazon.co.jp/dp/B0GW82217C?th=1&linkCode=ll2&tag=streamerage-22&linkId=34c1c383fc22252cab7f8bec0d12e7a7&ref_=as_li_ss_tl",
+      issuedBy: "associates-toolbar"
+    },
+    rakuten: '<a href="https://hb.afl.rakuten.co.jp/ichiba/5b8cd042.5606fd24.5b8cd044.b2415386/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Ftanaka-denki%2Fsdm-27q10s2%2F&link_type=text&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJ0ZXh0Iiwic2l6ZSI6IjI0MHgyNDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MCwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9" target="_blank" rel="nofollow sponsored noopener" style="word-wrap:break-word;">INZONE M10S IIを楽天市場で見る</a>'
   },
   "shure-sm7db": {
     amazon: {
@@ -109,6 +120,8 @@ const rakutenShops: Partial<Record<DeviceProductId, string>> = {
   "audio-technica-at2035": "mikidj",
   "benq-zowie-xl2566x-plus": "benq-directshop",
   "logicool-pro-x2-superstrike": "logicool",
+  "sony-inzone-buds-wf-g700n": "akindo",
+  "sony-inzone-m10s-ii-sdm-27q102": "tanaka-denki",
   "shure-sm7db": "r-kojima"
 };
 
@@ -123,7 +136,7 @@ function validateRakutenLink(id: DeviceProductId, html: string) {
   );
   if (!product || !shop || !itemCode || !match ||
     match[1] !== encodeURIComponent("https://item.rakuten.co.jp/" + shop + "/" + itemCode + "/") ||
-    match[2] !== product.productName + "を楽天市場で見る"
+    match[2] !== getDeviceLabel(id, product.productName).name + "を楽天市場で見る"
   ) {
     throw new Error("楽天の発行形式、商品名または販売先が一致しません: " + id);
   }

@@ -2,6 +2,7 @@
 import { normalizeSearchText, createStreamerSearchIndex } from "../../utils/search";
 import Layout from "../../layouts/Layout.astro";
 import DeviceThumbnail from "../../components/DeviceThumbnail.astro";
+import DeviceProductName from "../../components/DeviceProductName.astro";
 import DeviceProductLink from "../../components/DeviceProductLink.astro";
 import DeviceSourceDetails from "../../components/DeviceSourceDetails.astro";
 import { createDeviceCatalog } from "../../lib/device-catalog";
@@ -107,7 +108,7 @@ const categories = Array.from(new Set(devices.map((device) => device.type))).sor
               <div>
                 <span class="device-type">{device.type}</span>
                 <p class="device-manufacturer">{device.manufacturer}</p>
-                <h3>{device.productName}</h3>
+                <h3 aria-label={device.productName}><DeviceProductName productId={device.productId} productName={device.productName} /></h3>
               </div>
               {device.affiliateLinks?.rakuten && <DeviceThumbnail productId={device.productId} />}
             </div>
@@ -147,7 +148,7 @@ const categories = Array.from(new Set(devices.map((device) => device.type))).sor
               >
                 {device.affiliateLinks.rakuten && <DeviceProductLink store="rakuten" link={device.affiliateLinks.rakuten} />}
                 {device.affiliateLinks.amazon && (
-                  <DeviceProductLink store="amazon" link={device.affiliateLinks.amazon} productName={device.productName} />
+                  <DeviceProductLink store="amazon" productId={device.productId} link={device.affiliateLinks.amazon} productName={device.productName} />
                 )}
               </div>
             )}

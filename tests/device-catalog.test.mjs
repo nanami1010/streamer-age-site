@@ -13,6 +13,7 @@ import {
   DEVICE_PRODUCTS,
   createDeviceIdentityKey,
   getDeviceProduct,
+  getDeviceLabel,
   isValidJan,
   deviceMatchesProductDefinition
 } from "../src/config/device-products.ts";
@@ -70,16 +71,18 @@ test("JANは8桁・13桁のチェックデジットを確認し、先頭ゼロ�
 });
 
 test("登録した型番とJANを照合し、楽天の店舗固有の商品番号も検証する", () => {
-  for (const [id, model, jan] of [
+  for (const [id, model, jan, code] of [
     ["audio-technica-at2035", "AT2035", "4961310104733"],
     ["shure-sm7db", "SM7DB", "0042406756860"],
     ["sony-inzone-e9", "IER-G900"],
-    ["sony-inzone-m10s-ii-sdm-27q102", "SDM-27Q102"]
+    ["sony-inzone-buds-wf-g700n", "WF-G700N/V", undefined, "wf-g700n-v"],
+    ["sony-inzone-m10s-ii-sdm-27q102", "SDM-27Q102", undefined, "sdm-27q10s2"]
   ]) {
     const commerce = getDeviceProduct(id)?.commerceIdentifiers;
     assert.equal(commerce?.modelNumber, model);
     assert.equal(commerce?.jan, jan);
-    assert.equal(Boolean(getDeviceAffiliateLinks(id)?.rakuten), Boolean(jan));
+    assert.equal(commerce?.rakutenProductCode, code);
+    assert.equal(Boolean(getDeviceAffiliateLinks(id)?.rakuten), Boolean(jan || code));
   }
   const monitor = getDeviceProduct("benq-zowie-xl2566x-plus");
   assert.equal(monitor.commerceIdentifiers.rakutenProductCode, "monitor-xl2566xplus");
@@ -334,7 +337,7 @@ test("Amazon商品リンクは表示名ではなくproductIdで解決する", ()
   const links = {
     [productId]: {
       amazon: {
-        url: "https://www.amazon.co.jp/dp/TESTASIN01?tag=test-22",
+        url: "https://www.amazon.co.jp/dp/B0GW82217C?tag=test-22",
         issuedBy: "associates-toolbar"
       }
     }
@@ -443,12 +446,12 @@ test("商品同一性が未確認の製品にはAmazonリンクを設定でき�
   );
 });
 
-test("Amazonは対象4製品の単品ASINに限定し、広告開示と登録を揃える", () => {
-  const ids = ["audio-technica-at2035", "benq-zowie-xl2566x-plus", "logicool-pro-x2-superstrike", "shure-sm7db"];
+test("Amazonは対象5製品の単品ASINに限定し、広告開示と登録を揃える", () => {
+  const ids = ["audio-technica-at2035", "benq-zowie-xl2566x-plus", "logicool-pro-x2-superstrike", "shure-sm7db", "sony-inzone-m10s-ii-sdm-27q102"];
   assert.deepEqual(Object.keys(DEVICE_AFFILIATE_LINKS).filter(id => DEVICE_AFFILIATE_LINKS[id].amazon).sort(), ids);
   assert.equal(amazonDisclosure, "Amazonのアソシエイトとして、STREAMER AGEは適格販売により収入を得ています。");
   for (const [index, id] of ids.entries()) {
-    const asin = ["B092HZTM47", "B0DJQG25DW", "B0GGWQ7HZ2", "B0CCSVYWMH"][index];
+    const asin = ["B092HZTM47", "B0DJQG25DW", "B0GGWQ7HZ2", "B0CCSVYWMH", "B0GW82217C"][index];
     const issued = new URL(getDeviceAffiliateLinks(id).amazon);
     assert.equal(issued.origin, "https://www.amazon.co.jp");
     assert.equal(issued.pathname, "/dp/" + asin);
@@ -483,7 +486,7 @@ test("楽天は確認した製品、店舗、商品番号と発行形式の組�
   const id = "audio-technica-at2035";
   const html = DEVICE_AFFILIATE_LINKS[id].rakuten;
   const other = DEVICE_AFFILIATE_LINKS["shure-sm7db"].rakuten;
-  assert.deepEqual(Object.keys(DEVICE_AFFILIATE_LINKS).sort(), [id, "benq-zowie-xl2566x-plus", "logicool-pro-x2-superstrike", "shure-sm7db"]);
+  assert.deepEqual(Object.keys(DEVICE_AFFILIATE_LINKS).sort(), [id, "benq-zowie-xl2566x-plus", "logicool-pro-x2-superstrike", "shure-sm7db", "sony-inzone-buds-wf-g700n", "sony-inzone-m10s-ii-sdm-27q102"]);
   assert.equal(getDeviceAffiliateLinks(id).rakuten.label, "AT2035を楽天市場で見る");
   const monitorId = "benq-zowie-xl2566x-plus";
   const monitor = DEVICE_AFFILIATE_LINKS[monitorId].rakuten;
@@ -510,14 +513,36 @@ test("楽天は確認した製品、店舗、商品番号と発行形式の組�
   }
 });
 
-test("全HTMLで楽天・Amazon各4製品の発行リンクと掲載先を照合する", () => {
+test("商品名の末尾から完全一致の型番だけを分け、色と世代を残す", () => {
+  assert.deepEqual(getDeviceLabel("sony-inzone-buds-wf-g700n", "INZONE Buds Glass Purple（WF-G700N/V）"),
+    { name: "INZONE Buds Glass Purple", suffix: "（WF-G700N/V）" });
+  assert.equal(getDeviceLabel("sony-inzone-m10s-ii-sdm-27q102", "INZONE M10S II（SDM-27Q102）").name, "INZONE M10S II");
+  assert.equal(getDeviceLabel("sony-inzone-m10s-ii-sdm-27q102", "INZONE M10S（SDM-27Q10S）").suffix, "");
+  assert.equal(getDeviceLabel("bose-quietcomfort-20-apple", "QuietComfort 20（Appleデバイス向け）").suffix, "");
+});
+
+test("初代M10Sや色違いのイヤホンへ誘導しない", () => {
+  const buds = "sony-inzone-buds-wf-g700n";
+  const monitor = "sony-inzone-m10s-ii-sdm-27q102";
+  assert.equal(getDeviceAffiliateLinks("sony-inzone-m10s-sdm-27q10s"), null);
+  assert.equal(getDeviceAffiliateLinks(buds).amazon, undefined);
+  for (const [id, code, wrong] of [[buds, "wf-g700n-v", "wf-g700n-b"], [monitor, "sdm-27q10s2", "sdm-27q10s"]]) {
+    const issued = DEVICE_AFFILIATE_LINKS[id].rakuten;
+    assert.throws(() => getDeviceAffiliateLinks(id, { [id]: { rakuten: issued.replace(code, wrong) } }), /楽天/);
+  }
+});
+
+test("全HTMLで楽天6製品・Amazon5製品の発行リンクと掲載先を照合する", () => {
   const root = new URL("../dist/client/", import.meta.url);
   const at = DEVICE_AFFILIATE_LINKS["audio-technica-at2035"].rakuten;
   const sm = DEVICE_AFFILIATE_LINKS["shure-sm7db"].rakuten;
   const monitor = DEVICE_AFFILIATE_LINKS["benq-zowie-xl2566x-plus"].rakuten;
   const mouse = DEVICE_AFFILIATE_LINKS["logicool-pro-x2-superstrike"].rakuten;
+  const buds = DEVICE_AFFILIATE_LINKS["sony-inzone-buds-wf-g700n"].rakuten;
+  const sony = DEVICE_AFFILIATE_LINKS["sony-inzone-m10s-ii-sdm-27q102"].rakuten;
   const pages = new Map([
-    ["devices/index.html", [at, sm, monitor, mouse]],
+    ["devices/index.html", [at, sm, monitor, mouse, buds, sony]],
+    ["streamers/k4sen/index.html", [buds, sony]],
     ["streamers/ta1yo/index.html", [mouse]],
     ["streamers/laz/index.html", [monitor]],
     ["streamers/shomaru7/index.html", [at]],

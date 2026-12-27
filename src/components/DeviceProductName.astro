@@ -1,0 +1,24 @@
+---
+import { getDeviceLabel } from "../config/device-products";
+
+interface Props {
+  productId: string;
+  productName: string;
+}
+
+const { productId, productName } = Astro.props;
+const { name, suffix } = getDeviceLabel(productId, productName);
+---
+
+{name}{suffix && <span class="model">{suffix}</span>}
+
+<style>
+  .model {
+    display: inline-block;
+    max-width: 100%;
+    font-size: 0.78em;
+    font-weight: 600;
+    color: #475569;
+    overflow-wrap: anywhere;
+  }
+</style>

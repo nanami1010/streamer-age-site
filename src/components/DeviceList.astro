@@ -3,6 +3,7 @@ import type { Streamer } from "../lib/streamers";
 import { getDeviceAffiliateLinks } from "../config/device-affiliate-links";
 import { amazonDisclosure } from "../lib/affiliate-disclosure";
 import DeviceThumbnail from "./DeviceThumbnail.astro";
+import DeviceProductName from "./DeviceProductName.astro";
 import DeviceProductLink from "./DeviceProductLink.astro";
 import DeviceSourceDetails from "./DeviceSourceDetails.astro";
 
@@ -62,7 +63,7 @@ const hasAmazon = devices.some(({ productId }) => links.get(productId)?.amazon);
                 <div>
                   <span class="device-category">{device.type}</span>
                   <p class="manufacturer">{device.manufacturer}</p>
-                  <h3>{device.productName}</h3>
+                  <h3 aria-label={device.productName}><DeviceProductName productId={device.productId} productName={device.productName} /></h3>
                 </div>
                 {affiliateLinks?.rakuten && !device.image && (
                   <DeviceThumbnail productId={device.productId} />
@@ -87,7 +88,7 @@ const hasAmazon = devices.some(({ productId }) => links.get(productId)?.amazon);
                 >
                   {affiliateLinks.rakuten && <DeviceProductLink store="rakuten" link={affiliateLinks.rakuten} />}
                   {affiliateLinks.amazon && (
-                    <DeviceProductLink store="amazon" link={affiliateLinks.amazon} productName={device.productName} />
+                    <DeviceProductLink store="amazon" productId={device.productId} link={affiliateLinks.amazon} productName={device.productName} />
                   )}
                 </div>
               )}

@@ -108,7 +108,7 @@ export const DEVICE_PRODUCTS = Object.freeze([
     "Sony",
     "INZONE Buds Glass Purple（WF-G700N/V）",
     "confirmed",
-    { modelNumber: "WF-G700N/V" }
+    { modelNumber: "WF-G700N/V", rakutenProductCode: "wf-g700n-v" }
   ),
   defineProduct(
     "sony-inzone-m10s-ii-sdm-27q102",
@@ -116,7 +116,7 @@ export const DEVICE_PRODUCTS = Object.freeze([
     "Sony",
     "INZONE M10S II（SDM-27Q102）",
     "confirmed",
-    { modelNumber: "SDM-27Q102" }
+    { modelNumber: "SDM-27Q102", asin: "B0GW82217C", rakutenProductCode: "sdm-27q10s2" }
   ),
   defineProduct("neumann-bcm-104", "マイク", "Neumann", "BCM 104"),
   defineProduct("vaxee-np-01s-v3", "マウス", "VAXEE", "NP-01S V3"),
@@ -390,6 +390,15 @@ function createProductRegistry(products: readonly DeviceProductDefinition[]) {
 }
 
 export const DEVICE_PRODUCTS_BY_ID = createProductRegistry(DEVICE_PRODUCTS);
+
+// 末尾の括弧が台帳の型番と完全一致するときだけ、製品名と型番を分ける。
+export function getDeviceLabel(productId: string, productName: string) {
+  const model = getDeviceProduct(productId)?.commerceIdentifiers?.modelNumber;
+  const suffix = model ? "（" + model + "）" : "";
+  return suffix && productName.endsWith(suffix)
+    ? { name: productName.slice(0, -suffix.length), suffix }
+    : { name: productName, suffix: "" };
+}
 
 export function getDeviceProduct(productId: string): DeviceProductDefinition | undefined {
   return DEVICE_PRODUCTS_BY_ID[productId];

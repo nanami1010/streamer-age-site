@@ -201,12 +201,28 @@ test("配信者の読み・製品名・型番を種類と組み合わせて絞�
   await expect(page.locator("[data-device-empty]")).toBeHidden();
 });
 
+test("プロフィールから機材に直接移動し、初代とM10S IIを区別できる", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 880 });
+  await page.goto("/streamers/k4sen/");
+  await page.getByRole("link", { name: "使用デバイス7件を見る" }).click();
+  await expect(page).toHaveURL(/\/streamers\/k4sen\/#devices$/);
+  await expect(page.locator("#devices h2")).toBeInViewport();
+  const first = page.locator('[data-device-product-id="sony-inzone-m10s-sdm-27q10s"]');
+  const second = page.locator('[data-device-product-id="sony-inzone-m10s-ii-sdm-27q102"]');
+  await expect(first.locator(".product-link")).toHaveCount(0);
+  await expect(second.locator(".product-link")).toHaveCount(2);
+  await expect(second.locator(".model")).toHaveText("（SDM-27Q102）");
+  await expect(second.locator(".purchase-links")).not.toContainText("SDM-27Q102");
+  await expect(page.locator("#devices .device-thumbnail")).toHaveCount(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
 test("購入先と広告開示が対象製品の絞り込みに追従する", async ({ page }) => {
   await page.goto("/devices/");
   const notice = page.locator(".affiliate-disclosure");
   const visible = page.locator("[data-device-card]:visible");
   for (const [type, rakuten, amazon] of [
-    ["イヤホン", 0, 0], ["マウス", 1, 1], ["マイク", 2, 2], ["モニター", 1, 1], ["", 4, 4]
+    ["キーボード", 0, 0], ["イヤホン", 1, 0], ["マウス", 1, 1], ["マイク", 2, 2], ["モニター", 2, 2], ["", 6, 5]
   ] as const) {
     await page.locator("[data-device-filter]").selectOption(type);
     await expect(visible.locator("[data-rakuten]")).toHaveCount(rakuten);
@@ -215,15 +231,15 @@ test("購入先と広告開示が対象製品の絞り込みに追従する", as
     await expect(notice).toBeVisible({ visible: rakuten + amazon > 0 });
     await expect(notice.locator("[data-amazon-disclosure]")).toBeVisible({ visible: amazon > 0 });
   }
-  await expect(visible.locator(".purchase-links .pr")).toHaveText(Array(8).fill("PR"));
-  await expect(visible.locator('.sample[aria-disabled="true"]')).toHaveCount(8);
+  await expect(visible.locator(".purchase-links .pr")).toHaveText(Array(11).fill("PR"));
+  await expect(visible.locator('.sample[aria-disabled="true"]')).toHaveCount(11);
   await expect(page.locator("a[rel~=sponsored]")).toHaveCount(0);
 });
 
-test("楽天の写真は4製品の名前の右に収め、出典と購入リンクの位置を保つ", async ({ page }) => {
+test("楽天の写真は6製品の名前の右に収め、出典と購入リンクの位置を保つ", async ({ page }) => {
   await page.goto("/devices/");
-  await expect(page.locator(".device-thumbnail")).toHaveCount(4);
-  for (const id of ["audio-technica-at2035", "shure-sm7db", "benq-zowie-xl2566x-plus", "logicool-pro-x2-superstrike"]) {
+  await expect(page.locator(".device-thumbnail")).toHaveCount(6);
+  for (const id of ["audio-technica-at2035", "shure-sm7db", "benq-zowie-xl2566x-plus", "logicool-pro-x2-superstrike", "sony-inzone-buds-wf-g700n", "sony-inzone-m10s-ii-sdm-27q102"]) {
     const card = page.locator('[data-device-product-id="' + id + '"]');
     const photo = card.locator(".device-thumbnail");
     await expect(photo).toHaveAttribute("src", new RegExp(id));

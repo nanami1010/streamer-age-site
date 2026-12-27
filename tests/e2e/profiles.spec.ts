@@ -124,6 +124,12 @@ test.describe("全配信者のプロフィール", () => {
 
       const streamerDevices = (streamer.devices ?? []) as DeviceRecord[];
 
+      const jump = page.locator('a[href="#devices"]');
+      await expect(jump).toHaveCount(streamerDevices.length ? 1 : 0);
+      if (streamerDevices.length) {
+        await expect(jump).toContainText("使用デバイス" + streamerDevices.length + "件を見る");
+        await expect(page.locator("#devices .device-card")).toHaveCount(streamerDevices.length);
+      }
       if (streamerDevices.length === 0) {
         await expect(
           page.getByText("使用デバイスは調査中です。", { exact: true })
@@ -271,12 +277,17 @@ test.describe("全配信者のプロフィール", () => {
 
           await expect(card).not.toContainText("現在使用中");
           await expect(card.locator("a[rel~=sponsored]")).toHaveCount(0);
-          const promoted = [
-            "audio-technica-at2035", "shure-sm7db", "benq-zowie-xl2566x-plus", "logicool-pro-x2-superstrike"
+          const hasAmazon = [
+            "audio-technica-at2035", "shure-sm7db", "benq-zowie-xl2566x-plus", "logicool-pro-x2-superstrike",
+            "sony-inzone-m10s-ii-sdm-27q102"
           ].includes(device.productId);
-          await expect(card.locator("[data-amazon]")).toHaveCount(promoted ? 1 : 0);
-          if (promoted) {
-            await expect(card.locator("[data-amazon] .sample")).toHaveText(device.productName + "をAmazonで見る");
+          const promoted = hasAmazon || device.productId === "sony-inzone-buds-wf-g700n";
+          await expect(card.locator("[data-amazon]")).toHaveCount(hasAmazon ? 1 : 0);
+          const label = device.productId === "sony-inzone-buds-wf-g700n" ? "INZONE Buds Glass Purple"
+            : device.productId === "sony-inzone-m10s-ii-sdm-27q102" ? "INZONE M10S II"
+            : device.productName;
+          if (hasAmazon) {
+            await expect(card.locator("[data-amazon] .sample")).toHaveText(label + "をAmazonで見る");
           }
           await expect(card.locator("img")).toHaveCount(promoted ? 1 : 0);
           await expect(card.locator("[data-rakuten]")).toHaveCount(promoted ? 1 : 0);
@@ -285,7 +296,7 @@ test.describe("全配信者のプロフィール", () => {
             await expect(photo).toHaveAttribute("src", new RegExp(device.productId));
             await expect(photo).toHaveAttribute("alt", "");
             await expect(card.locator("a img")).toHaveCount(0);
-            await expect(card.locator("[data-rakuten]")).toContainText(device.productName + "を楽天市場で見る");
+            await expect(card.locator("[data-rakuten]")).toContainText(label + "を楽天市場で見る");
           }
         }
       }

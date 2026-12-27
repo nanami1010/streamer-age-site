@@ -1,5 +1,18 @@
 # STREAMER AGE アフィリエイト掲載記録と導入前監査
 
+## 2026年12月27日　k4senのINZONE 2製品
+
+デバイス一覧とk4senのプロフィールで次の3リンクを追加する。合計は楽天6件、Amazon 5件。確認した商品ページは以下の通り。各商品の使用情報は[本人の動画](https://www.youtube.com/watch?v=bmn1il-BCrk&t=165s)に基づく既存記録を維持する。
+
+| 製品 | 型番 | 楽天市場 | Amazon.co.jp |
+| --- | --- | --- | --- |
+| INZONE M10S II | SDM-27Q102 | [tanaka-denki](https://item.rakuten.co.jp/tanaka-denki/sdm-27q10s2/) | [B0GW82217C](https://www.amazon.co.jp/dp/B0GW82217C) |
+| INZONE Buds Glass Purple | WF-G700N/V | [akindo](https://item.rakuten.co.jp/akindo/wf-g700n-v/) | 未掲載 |
+
+- モニターは[ソニーのM10S II](https://pur.store.sony.jp/inzone/products/INZONE_M10SII/INZONE_M10SII_purchase/)と照合した。初代M10Sの5件には適用しない。以前のツクモの商品URLは店舗トップに移動したため採用しなかった。
+- イヤホンは11月12日の動画再確認記録に従いグラスパープルに限定した。Amazonで同色の別製品が見つかったため、対象の単品を確認できるまで楽天のみとする。
+- 楽天のリンク作成画面でモニターは2枚目、イヤホンは1枚目を選択した。どちらも240pxの写真を加工せずに利用する。表示する型番は製品の見出しに残し、購入先の文言には世代と色が分かる製品名を使用する。
+
 ## 2026年12月27日　マウスとモニターの掲載先確認
 
 デバイス一覧と該当プロフィールで、次の3リンクを追加する。合計は4製品、楽天市場4件、Amazon.co.jp 4件。店舗の確認日は使用確認日や公開コマンドの更新日には反映しない。
