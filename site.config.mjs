@@ -7,7 +7,10 @@ export const SITE_CONFIG = Object.freeze({
   services: Object.freeze({
     analytics: Object.freeze({ measurementId: "G-13RGW3E7L7" }),
     displayAdvertising: null,
-    affiliatePrograms: [{ id: "rakuten" }]
+    affiliatePrograms: [
+      { id: "rakuten" },
+      { id: "amazon", associateName: "STREAMER AGE" }
+    ]
   }),
   sitemapExcludedPathPrefixes: [
     "/404/",

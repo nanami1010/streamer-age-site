@@ -1,7 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import DeviceThumbnail from "../../components/DeviceThumbnail.astro";
-import RakutenProductLink from "../../components/RakutenProductLink.astro";
+import DeviceProductLink from "../../components/DeviceProductLink.astro";
 import DeviceSourceDetails from "../../components/DeviceSourceDetails.astro";
 import { createDeviceCatalog } from "../../lib/device-catalog";
 import { amazonDisclosure } from "../../lib/affiliate-disclosure";
@@ -69,7 +69,7 @@ const categories = Array.from(new Set(devices.map((device) => device.type))).sor
 
       {hasAffiliateLinks && (
         <p class="affiliate-disclosure">
-          「PR」の商品リンクから購入すると、当サイトが紹介料を受け取ることがあります。{amazonDisclosure}
+          「PR」の商品リンクから購入すると、当サイトが紹介料を受け取ることがあります。{amazonDisclosure && <span data-amazon-disclosure>{amazonDisclosure}</span>}
         </p>
       )}
 
@@ -124,16 +124,9 @@ const categories = Array.from(new Set(devices.map((device) => device.type))).sor
                 role="group"
                 aria-label={`${device.productName}の商品リンク`}
               >
-                {device.affiliateLinks.rakuten && <RakutenProductLink link={device.affiliateLinks.rakuten} />}
+                {device.affiliateLinks.rakuten && <DeviceProductLink store="rakuten" link={device.affiliateLinks.rakuten} />}
                 {device.affiliateLinks.amazon && (
-                  <a
-                    class="purchase-link purchase-link--amazon"
-                    href={device.affiliateLinks.amazon}
-                    target="_blank"
-                    rel="sponsored nofollow noopener noreferrer"
-                  >
-                    Amazonで見る（PR）
-                  </a>
+                  <DeviceProductLink store="amazon" link={device.affiliateLinks.amazon} productName={device.productName} />
                 )}
               </div>
             )}
@@ -149,6 +142,7 @@ const categories = Array.from(new Set(devices.map((device) => device.type))).sor
     const filter = root.querySelector<HTMLSelectElement>("[data-device-filter]");
     const count = root.querySelector<HTMLElement>("[data-device-count]");
     const disclosure = root.querySelector<HTMLElement>(".affiliate-disclosure");
+    const amazonNotice = root.querySelector<HTMLElement>("[data-amazon-disclosure]");
     const cards = Array.from(
       root.querySelectorAll<HTMLElement>("[data-device-card]")
     );
@@ -165,6 +159,9 @@ const categories = Array.from(new Set(devices.map((device) => device.type))).sor
       }
 
       count.textContent = String(visibleCount);
+      if (amazonNotice) {
+        amazonNotice.hidden = !root.querySelector("[data-device-card]:not([hidden]) [data-amazon]");
+      }
       if (disclosure) {
         disclosure.hidden = !root.querySelector("[data-device-card]:not([hidden]) .purchase-links");
       }
@@ -432,34 +429,6 @@ const categories = Array.from(new Set(devices.map((device) => device.type))).sor
     grid-template-columns: minmax(0, 1fr);
     gap: 9px;
     padding: 0 22px 22px;
-  }
-
-  .purchase-link {
-    display: inline-flex;
-    min-height: 44px;
-    align-items: center;
-    justify-content: center;
-    padding: 9px 12px;
-    border-radius: 10px;
-    background: #5b36c8;
-    color: #fff;
-    font-size: 12px;
-    font-weight: 800;
-    text-align: center;
-    text-decoration: none;
-  }
-
-  .purchase-link:hover {
-    filter: brightness(0.9);
-  }
-
-  .purchase-link:focus-visible {
-    outline: 3px solid rgb(32 184 165 / 45%);
-    outline-offset: 3px;
-  }
-
-  .purchase-link--amazon {
-    background: #8a4b08;
   }
 
   .device-users h4 {

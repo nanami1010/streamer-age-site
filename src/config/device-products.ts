@@ -121,7 +121,10 @@ export const DEVICE_PRODUCTS = Object.freeze([
   defineProduct("neumann-bcm-104", "マイク", "Neumann", "BCM 104"),
   defineProduct("vaxee-np-01s-v3", "マウス", "VAXEE", "NP-01S V3"),
   defineProduct("zenaim-60", "キーボード", "ZENAIM", "ZENAIM 60%"),
-  defineProduct("benq-zowie-xl2566x-plus", "モニター", "BenQ ZOWIE", "XL2566X+"),
+  defineProduct("benq-zowie-xl2566x-plus", "モニター", "BenQ ZOWIE", "XL2566X+", "confirmed", {
+    modelNumber: "XL2566X+",
+    rakutenProductCode: "monitor-xl2566xplus"
+  }),
   defineProduct("vaxee-pd155-plus", "マウスパッド", "VAXEE", "PD155+"),
   defineProduct("sony-inzone-e9", "イヤホン", "Sony", "INZONE E9", "confirmed", {
     modelNumber: "IER-G900"
@@ -150,7 +153,8 @@ export const DEVICE_PRODUCTS = Object.freeze([
   ),
   defineProduct("audio-technica-at2035", "マイク", "Audio-Technica", "AT2035", "confirmed", {
     modelNumber: "AT2035",
-    jan: "4961310104733"
+    jan: "4961310104733",
+    asin: "B092HZTM47"
   }),
   defineProduct("yamaha-ag03", "オーディオインターフェース", "Yamaha", "AG03"),
   defineProduct(
@@ -211,7 +215,8 @@ export const DEVICE_PRODUCTS = Object.freeze([
   ),
   defineProduct("shure-sm7db", "マイク", "Shure", "SM7dB", "confirmed", {
     modelNumber: "SM7DB",
-    jan: "0042406756860"
+    jan: "0042406756860",
+    asin: "B0CCSVYWMH"
   }),
   defineProduct(
     "finalmouse-ultralightx",

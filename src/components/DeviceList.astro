@@ -3,7 +3,7 @@ import type { Streamer } from "../lib/streamers";
 import { getDeviceAffiliateLinks } from "../config/device-affiliate-links";
 import { amazonDisclosure } from "../lib/affiliate-disclosure";
 import DeviceThumbnail from "./DeviceThumbnail.astro";
-import RakutenProductLink from "./RakutenProductLink.astro";
+import DeviceProductLink from "./DeviceProductLink.astro";
 import DeviceSourceDetails from "./DeviceSourceDetails.astro";
 
 type Device = NonNullable<Streamer["devices"]>[number];
@@ -20,9 +20,9 @@ const sortedDevices = [...devices].sort(
     deviceA.productName.localeCompare(deviceB.productName, "ja")
 );
 
-const hasAffiliateLinks = devices.some((device) =>
-  Boolean(getDeviceAffiliateLinks(device.productId))
-);
+const links = new Map(devices.map(({ productId }) => [productId, getDeviceAffiliateLinks(productId)]));
+const hasAffiliateLinks = devices.some(({ productId }) => links.get(productId));
+const hasAmazon = devices.some(({ productId }) => links.get(productId)?.amazon);
 ---
 
 {devices.length === 0 ? (
@@ -36,13 +36,13 @@ const hasAffiliateLinks = devices.some((device) =>
 
     {hasAffiliateLinks && (
       <p class="affiliate-disclosure">
-        「PR」の商品リンクから購入すると、当サイトが紹介料を受け取ることがあります。{amazonDisclosure}
+        「PR」の商品リンクから購入すると、当サイトが紹介料を受け取ることがあります。{hasAmazon && amazonDisclosure}
       </p>
     )}
 
     <ul class="device-grid">
       {sortedDevices.map((device) => {
-        const affiliateLinks = getDeviceAffiliateLinks(device.productId);
+        const affiliateLinks = links.get(device.productId);
 
         return (
           <li class="device-card" data-device-product-id={device.productId}>
@@ -85,16 +85,9 @@ const hasAffiliateLinks = devices.some((device) =>
                   role="group"
                   aria-label={`${device.productName}の商品リンク`}
                 >
-                  {affiliateLinks.rakuten && <RakutenProductLink link={affiliateLinks.rakuten} />}
+                  {affiliateLinks.rakuten && <DeviceProductLink store="rakuten" link={affiliateLinks.rakuten} />}
                   {affiliateLinks.amazon && (
-                    <a
-                      class="purchase-link amazon"
-                      href={affiliateLinks.amazon}
-                      target="_blank"
-                      rel="sponsored nofollow noopener noreferrer"
-                    >
-                      Amazonで見る（PR）
-                    </a>
+                    <DeviceProductLink store="amazon" link={affiliateLinks.amazon} productName={device.productName} />
                   )}
                 </div>
               )}
@@ -243,37 +236,6 @@ const hasAffiliateLinks = devices.some((device) =>
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     margin-top: 15px;
-  }
-
-  .purchase-link {
-    display: inline-flex;
-    min-height: 44px;
-    align-items: center;
-    justify-content: center;
-    padding: 8px 12px;
-    border-radius: 10px;
-    background: #5b36c8;
-    color: #fff;
-    font-size: 12px;
-    font-weight: 800;
-    text-decoration: none;
-    transition:
-      filter 160ms ease,
-      transform 160ms ease;
-  }
-
-  .purchase-link:hover {
-    filter: brightness(0.9);
-    transform: translateY(-1px);
-  }
-
-  .purchase-link:focus-visible {
-    outline: 3px solid rgb(32 184 165 / 45%);
-    outline-offset: 3px;
-  }
-
-  .purchase-link.amazon {
-    background: #8a4b08;
   }
 
   @media (min-width: 640px) {

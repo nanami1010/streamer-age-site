@@ -172,29 +172,29 @@ test("詳細を開かずに配信者ごとの使用情報日を表示する", as
   );
 });
 
-test("楽天のPR表示がマイク2製品に限定され、絞り込みに追従する", async ({ page }) => {
+test("購入先と広告開示が対象製品の絞り込みに追従する", async ({ page }) => {
   await page.goto("/devices/");
   const notice = page.locator(".affiliate-disclosure");
-  const items = page.locator("[data-device-card]:visible [data-rakuten]");
-  await expect(items).toHaveCount(2);
-  await expect(notice).toBeVisible();
-  for (const type of ["マウス", "マイク", "モニター", ""]) {
+  const visible = page.locator("[data-device-card]:visible");
+  for (const [type, rakuten, amazon] of [
+    ["マウス", 0, 0], ["マイク", 2, 2], ["モニター", 1, 0], ["", 3, 2]
+  ] as const) {
     await page.locator("[data-device-filter]").selectOption(type);
-    const matching = !type || type === "マイク";
-    await expect(items).toHaveCount(matching ? 2 : 0);
-    await expect(page.locator("[data-device-card]:visible .device-thumbnail")).toHaveCount(matching ? 2 : 0);
-    await expect(notice).toBeVisible({ visible: matching });
+    await expect(visible.locator("[data-rakuten]")).toHaveCount(rakuten);
+    await expect(visible.locator("[data-amazon]")).toHaveCount(amazon);
+    await expect(visible.locator(".device-thumbnail")).toHaveCount(rakuten);
+    await expect(notice).toBeVisible({ visible: rakuten + amazon > 0 });
+    await expect(notice.locator("[data-amazon-disclosure]")).toBeVisible({ visible: amazon > 0 });
   }
-  await expect(items.locator(".pr")).toHaveText(["PR", "PR"]);
-  await expect(items.locator(".sample")).toHaveCount(2);
+  await expect(visible.locator(".purchase-links .pr")).toHaveText(Array(5).fill("PR"));
+  await expect(visible.locator('.sample[aria-disabled="true"]')).toHaveCount(5);
   await expect(page.locator("a[rel~=sponsored]")).toHaveCount(0);
 });
 
-test("楽天の写真は2製品の名前の右に収め、出典と購入リンクの位置を保つ", async ({ page }) => {
+test("楽天の写真は3製品の名前の右に収め、出典と購入リンクの位置を保つ", async ({ page }) => {
   await page.goto("/devices/");
-  await page.locator("[data-device-filter]").selectOption("マイク");
-  await expect(page.locator(".device-thumbnail")).toHaveCount(2);
-  for (const id of ["audio-technica-at2035", "shure-sm7db"]) {
+  await expect(page.locator(".device-thumbnail")).toHaveCount(3);
+  for (const id of ["audio-technica-at2035", "shure-sm7db", "benq-zowie-xl2566x-plus"]) {
     const card = page.locator('[data-device-product-id="' + id + '"]');
     const photo = card.locator(".device-thumbnail");
     await expect(photo).toHaveAttribute("src", new RegExp(id));
@@ -206,13 +206,15 @@ test("楽天の写真は2製品の名前の右に収め、出典と購入リン�
         const rect = (selector: string) => el.querySelector(selector)!.getBoundingClientRect();
         const img = rect(".device-thumbnail");
         return {
+          fits: [...el.querySelectorAll(".product-link")].every((link) =>
+            link.scrollWidth <= link.clientWidth && link.getBoundingClientRect().height >= 44),
           separate: rect("h3").right < img.left && img.bottom <= rect(".device-users").top,
           width: img.width,
           height: img.height,
           local: new URL(el.querySelector("img")!.src).origin === location.origin
         };
       });
-      expect(layout.separate && layout.local).toBe(true);
+      expect(layout.separate && layout.local && layout.fits).toBe(true);
       expect(layout.width).toBeLessThanOrEqual(80);
       expect(layout.height).toBe(layout.width);
     }
@@ -232,7 +234,7 @@ test("SE846の出典とSE535への誤購入導線を分離する", async ({ page
   await expect(
     shomaru7Usage.getByRole("link", { name: /出典を確認/ })
   ).toHaveAttribute("href", "https://nightbot.tv/t/shomaru7/commands");
-  await expect(se846.locator(".purchase-link")).toHaveCount(0);
+  await expect(se846.locator(".purchase-links")).toHaveCount(0);
   await expect(
     se846.locator('a[href*="3RV7nYm"], a[href*="se535" i]')
   ).toHaveCount(0);
@@ -256,7 +258,7 @@ test("SE846の出典とSE535への誤購入導線を分離する", async ({ page
     '[data-device-product-id="shure-se846-clear"]'
   );
   await expect(profileSe846).toHaveCount(1);
-  await expect(profileSe846.locator(".purchase-link")).toHaveCount(0);
+  await expect(profileSe846.locator(".purchase-links")).toHaveCount(0);
   await expect(
     profileSe846.getByRole("link", { name: /出典を確認/ })
   ).toHaveAttribute("href", "https://nightbot.tv/t/shomaru7/commands");

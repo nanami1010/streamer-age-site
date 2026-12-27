@@ -69,7 +69,7 @@ test("JANは8桁・13桁のチェックデジットを確認し、先頭ゼロ�
   }
 });
 
-test("公式資料の型番とJANを照合し、登録したマイクだけに楽天リンクを表示する", () => {
+test("登録した型番とJANを照合し、楽天の店舗固有の商品番号も検証する", () => {
   for (const [id, model, jan] of [
     ["audio-technica-at2035", "AT2035", "4961310104733"],
     ["shure-sm7db", "SM7DB", "0042406756860"],
@@ -81,6 +81,9 @@ test("公式資料の型番とJANを照合し、登録したマイクだけに�
     assert.equal(commerce?.jan, jan);
     assert.equal(Boolean(getDeviceAffiliateLinks(id)?.rakuten), Boolean(jan));
   }
+  const monitor = getDeviceProduct("benq-zowie-xl2566x-plus");
+  assert.equal(monitor.commerceIdentifiers.rakutenProductCode, "monitor-xl2566xplus");
+  assert.equal(monitor.commerceIdentifiers.jan, undefined);
   assert.equal(getDeviceProduct("sony-inzone-m10s-sdm-27q10s")?.commerceIdentifiers, undefined);
 });
 
@@ -440,9 +443,22 @@ test("商品同一性が未確認の製品にはAmazonリンクを設定でき�
   );
 });
 
-test("Amazonは未掲載でSE846に商品リンクを付けない", () => {
-  assert.equal(Object.values(DEVICE_AFFILIATE_LINKS).some(link => link.amazon), false);
-  assert.equal(amazonDisclosure, null);
+test("Amazonは対象マイクの単品ASINに限定し、広告開示と登録を揃える", () => {
+  const ids = ["audio-technica-at2035", "shure-sm7db"];
+  assert.deepEqual(Object.keys(DEVICE_AFFILIATE_LINKS).filter(id => DEVICE_AFFILIATE_LINKS[id].amazon).sort(), ids);
+  assert.equal(amazonDisclosure, "Amazonのアソシエイトとして、STREAMER AGEは適格販売により収入を得ています。");
+  for (const [index, id] of ids.entries()) {
+    const asin = ["B092HZTM47", "B0CCSVYWMH"][index];
+    const issued = new URL(getDeviceAffiliateLinks(id).amazon);
+    assert.equal(issued.origin, "https://www.amazon.co.jp");
+    assert.equal(issued.pathname, "/dp/" + asin);
+    assert.equal(getDeviceProduct(id).commerceIdentifiers.asin, asin);
+    const other = DEVICE_AFFILIATE_LINKS[ids[1 - index]].amazon;
+    assert.throws(() => getDeviceAffiliateLinks(id, { [id]: { amazon: other } }), /ASIN/);
+  }
+});
+
+test("SE846に商品リンクを付けない", () => {
   const se846 = DEVICE_PRODUCTS.find(
     (product) => product.productId === "shure-se846-clear"
   );
@@ -467,8 +483,13 @@ test("楽天は確認した製品、店舗、商品番号と発行形式の組�
   const id = "audio-technica-at2035";
   const html = DEVICE_AFFILIATE_LINKS[id].rakuten;
   const other = DEVICE_AFFILIATE_LINKS["shure-sm7db"].rakuten;
-  assert.deepEqual(Object.keys(DEVICE_AFFILIATE_LINKS).sort(), [id, "shure-sm7db"]);
+  assert.deepEqual(Object.keys(DEVICE_AFFILIATE_LINKS).sort(), [id, "benq-zowie-xl2566x-plus", "shure-sm7db"]);
   assert.equal(getDeviceAffiliateLinks(id).rakuten.label, "AT2035を楽天市場で見る");
+  const monitorId = "benq-zowie-xl2566x-plus";
+  const monitor = DEVICE_AFFILIATE_LINKS[monitorId].rakuten;
+  assert.throws(() => getDeviceAffiliateLinks(monitorId, {
+    [monitorId]: { rakuten: monitor.replace("monitor-xl2566xplus", "monitor-xl2566k") }
+  }), /楽天/);
   for (const rakuten of [
     html.replace("mikidj", "different"),
     html.replace("4961310104733", "0042406756860"),
@@ -483,12 +504,14 @@ test("楽天は確認した製品、店舗、商品番号と発行形式の組�
   }
 });
 
-test("ビルド後の楽天リンクは一覧に2件、対象3名に各1件で、登録HTMLと一致する", () => {
+test("全HTMLで楽天3製品・Amazon2製品の発行リンクと掲載先を照合する", () => {
   const root = new URL("../dist/client/", import.meta.url);
   const at = DEVICE_AFFILIATE_LINKS["audio-technica-at2035"].rakuten;
   const sm = DEVICE_AFFILIATE_LINKS["shure-sm7db"].rakuten;
+  const monitor = DEVICE_AFFILIATE_LINKS["benq-zowie-xl2566x-plus"].rakuten;
   const pages = new Map([
-    ["devices/index.html", [at, sm]],
+    ["devices/index.html", [at, sm, monitor]],
+    ["streamers/laz/index.html", [monitor]],
     ["streamers/shomaru7/index.html", [at]],
     ["streamers/spygea/index.html", [at]],
     ["streamers/vodka/index.html", [sm]]
@@ -500,6 +523,19 @@ test("ビルド後の楽天リンクは一覧に2件、対象3名に各1件で�
     const expected = pages.get(key) ?? [];
     assert.equal(content.match(/href="https:\/\/hb\.afl\.rakuten\.co\.jp\//g)?.length ?? 0, expected.length, key);
     for (const tag of expected) assert.ok(content.includes(tag), key);
+    const amazon = Object.values(DEVICE_AFFILIATE_LINKS)
+      .filter(link => link.amazon && expected.includes(link.rakuten))
+      .map(link => link.amazon.url);
+    const anchors = content.match(/<a [^>]*href="https:\/\/www\.amazon\.co\.jp\/dp\/[^"]+"[^>]*>/g) ?? [];
+    assert.equal(anchors.length, amazon.length, key);
+    for (const url of amazon) {
+      assert.ok(anchors.some(tag => tag.includes(url.replaceAll("&", "&amp;")) &&
+        tag.includes('rel="sponsored nofollow noopener"')), key);
+    }
+    if (amazon.length || ["index.html", "disclosure/index.html"].includes(key)) {
+      assert.ok(content.includes(amazonDisclosure), key);
+    }
+    if (key === "streamers/laz/index.html") assert.ok(!content.includes(amazonDisclosure), key);
     pages.delete(key);
   }
   assert.equal(pages.size, 0);
@@ -517,7 +553,7 @@ test("楽天の商品写真は確認済みのWebPだけを再利用し、差し�
     await assert.rejects(preparePhoto(photo, folder, async () => new Response("error")), /取得/);
     assert.equal(existsSync(file), false);
     await preparePhoto(photo, folder, async (url, options) => {
-      assert.equal(new URL(url).origin, "https://image.rakuten.co.jp");
+      assert.ok(["https://image.rakuten.co.jp", "https://thumbnail.image.rakuten.co.jp"].includes(new URL(url).origin));
       assert.equal(options.redirect, "error");
       return new Response(bytes, webp);
     });

@@ -14,6 +14,11 @@ export const photos = [
     id: "shure-sm7db",
     url: "https://image.rakuten.co.jp/r-kojima/cabinet/n0000000911/0042406756860_3.jpg?_ex=240x240",
     hash: "d01501d03c18155c58813824b16d4d52acfb9c34e1429b557d2325a9f81386ed"
+  },
+  {
+    id: "benq-zowie-xl2566x-plus",
+    url: "https://thumbnail.image.rakuten.co.jp/@0_mall/benq-directshop/cabinet/monitor/xl2566xplus/imgrc0099581354.jpg?_ex=240x240",
+    hash: "b950843115d55820a6a3112ee9028c810190574caaab876f2c0073d503da9a93"
   }
 ];
 

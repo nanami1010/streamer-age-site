@@ -1,5 +1,6 @@
 ---
 import at2035 from "../assets/devices/audio-technica-at2035.webp";
+import xl2566xPlus from "../assets/devices/benq-zowie-xl2566x-plus.webp";
 import sm7db from "../assets/devices/shure-sm7db.webp";
 
 interface Props {
@@ -8,8 +9,12 @@ interface Props {
 
 const { productId } = Astro.props;
 // 楽天の商品リンクと同じカード内でのみ使う。取得元は docs/affiliate-readiness.md に記録。
-const photo = productId === "audio-technica-at2035" ? at2035
-  : productId === "shure-sm7db" ? sm7db : null;
+const photos: Record<string, typeof at2035> = {
+  "audio-technica-at2035": at2035,
+  "benq-zowie-xl2566x-plus": xl2566xPlus,
+  "shure-sm7db": sm7db
+};
+const photo = photos[productId];
 ---
 
 {photo && (

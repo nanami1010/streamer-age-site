@@ -270,8 +270,13 @@ test.describe("全配信者のプロフィール", () => {
           }
 
           await expect(card).not.toContainText("現在使用中");
-          await expect(card.locator(".purchase-link")).toHaveCount(0);
-          const promoted = ["audio-technica-at2035", "shure-sm7db"].includes(device.productId);
+          await expect(card.locator("a[rel~=sponsored]")).toHaveCount(0);
+          const mic = ["audio-technica-at2035", "shure-sm7db"].includes(device.productId);
+          const promoted = mic || device.productId === "benq-zowie-xl2566x-plus";
+          await expect(card.locator("[data-amazon]")).toHaveCount(mic ? 1 : 0);
+          if (mic) {
+            await expect(card.locator("[data-amazon] .sample")).toHaveText(device.productName + "をAmazonで見る");
+          }
           await expect(card.locator("img")).toHaveCount(promoted ? 1 : 0);
           await expect(card.locator("[data-rakuten]")).toHaveCount(promoted ? 1 : 0);
           if (promoted) {

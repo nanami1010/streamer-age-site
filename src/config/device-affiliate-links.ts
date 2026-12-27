@@ -32,9 +32,20 @@ export type DeviceAffiliateLinksByProduct = Readonly<
 // 楽天の「テキストのみ」発行コード。商品名を含む表示文だけを編集した。
 export const DEVICE_AFFILIATE_LINKS: DeviceAffiliateLinksByProduct = Object.freeze({
   "audio-technica-at2035": {
+    amazon: {
+      url: "https://www.amazon.co.jp/dp/B092HZTM47?&linkCode=ll2&tag=streamerage-22&linkId=9cae594e2cf8cc958ed57d592c7cd74f&ref_=as_li_ss_tl",
+      issuedBy: "associates-toolbar"
+    },
     rakuten: '<a href="https://hb.afl.rakuten.co.jp/ichiba/5b6dd5f5.b08f4679.5b6dd5f6.8b90282d/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fmikidj%2F4961310104733%2F&link_type=text&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJ0ZXh0Iiwic2l6ZSI6IjI0MHgyNDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MSwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9" target="_blank" rel="nofollow sponsored noopener" style="word-wrap:break-word;">AT2035を楽天市場で見る</a>'
   },
+  "benq-zowie-xl2566x-plus": {
+    rakuten: '<a href="https://hb.afl.rakuten.co.jp/ichiba/5b8408a3.d480770d.5b8408a4.e92addb2/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbenq-directshop%2Fmonitor-xl2566xplus%2F&link_type=text&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJ0ZXh0Iiwic2l6ZSI6IjI0MHgyNDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MCwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9" target="_blank" rel="nofollow sponsored noopener" style="word-wrap:break-word;">XL2566X+を楽天市場で見る</a>'
+  },
   "shure-sm7db": {
+    amazon: {
+      url: "https://www.amazon.co.jp/dp/B0CCSVYWMH?th=1&linkCode=ll2&tag=streamerage-22&linkId=9b48dcacfa80a52890e3840bdb88ebfb&ref_=as_li_ss_tl",
+      issuedBy: "associates-toolbar"
+    },
     rakuten: '<a href="https://hb.afl.rakuten.co.jp/ichiba/5b6dd6aa.6067d79b.5b6dd6ab.b2da87e4/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fr-kojima%2F0042406756860%2F&link_type=text&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJ0ZXh0Iiwic2l6ZSI6IjI0MHgyNDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MCwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9" target="_blank" rel="nofollow sponsored noopener" style="word-wrap:break-word;">SM7dBを楽天市場で見る</a>'
   }
 });
@@ -85,19 +96,21 @@ function validateAmazonAffiliateLink(
 // 掲載を確認した店舗と品番の組合せだけを許可。発行HTMLは再構成しない。
 const rakutenShops: Partial<Record<DeviceProductId, string>> = {
   "audio-technica-at2035": "mikidj",
+  "benq-zowie-xl2566x-plus": "benq-directshop",
   "shure-sm7db": "r-kojima"
 };
 
 function validateRakutenLink(id: DeviceProductId, html: string) {
   const product = getDeviceProduct(id);
   const shop = rakutenShops[id];
-  const jan = product?.commerceIdentifiers?.jan;
+  const identifiers = product?.commerceIdentifiers;
+  const itemCode = identifiers?.rakutenProductCode ?? identifiers?.jan;
   // set:html に渡す前に、単一のテキストリンクの全属性・文言・遷移先を検証。
   const match = html.match(
     /^<a href="https:\/\/hb\.afl\.rakuten\.co\.jp\/ichiba\/[a-f0-9.]+\/\?pc=([a-zA-Z0-9%.\-]+)&link_type=text&ut=[a-zA-Z0-9_=-]+" target="_blank" rel="nofollow sponsored noopener" style="word-wrap:break-word;">([^<>&]+)<\/a>$/
   );
-  if (!shop || !jan || !match ||
-    match[1] !== encodeURIComponent("https://item.rakuten.co.jp/" + shop + "/" + jan + "/") ||
+  if (!product || !shop || !itemCode || !match ||
+    match[1] !== encodeURIComponent("https://item.rakuten.co.jp/" + shop + "/" + itemCode + "/") ||
     match[2] !== product.productName + "を楽天市場で見る"
   ) {
     throw new Error("楽天の発行形式、商品名または販売先が一致しません: " + id);
