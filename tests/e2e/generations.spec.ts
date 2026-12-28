@@ -28,6 +28,23 @@ function generationCardFor(page: Page, name: string) {
   });
 }
 
+test("スマホ幅のトップ・年度別一覧からプロフィールと使用デバイスを別々に開ける", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 860 });
+  for (const path of ["/", "/generations/1991/"]) {
+    await page.goto(path);
+    const card = page.locator("article").filter({
+      has: page.getByRole("heading", { name: "k4sen", exact: true })
+    });
+    await card.getByRole("link", { name: /k4senの使用デバイス/ }).click();
+    await expect(page).toHaveURL(/\/streamers\/k4sen\/#devices$/);
+    await expect(page.locator("#devices h2")).toBeInViewport();
+
+    await page.goto(path);
+    await card.getByRole("link", { name: "k4senのプロフィールを見る" }).click();
+    await expect(page).toHaveURL(/\/streamers\/k4sen\/$/);
+  }
+});
+
 test("共通ヘッダーから年度一覧へ移動できる", async ({ page }) => {
   await page.goto("/");
   const link = page.getByRole("link", { name: "同学年で探す" });
@@ -82,13 +99,20 @@ for (const { year, members } of generations) {
       await expect(card.locator("[data-birth]")).toHaveText(
         `${calculateAge(streamer.birthDate)}歳`
       );
-      await expect(card.locator("a")).toHaveAttribute(
+      await expect(card.locator(".streamer-card__link")).toHaveAttribute(
         "href",
         `/streamers/${streamer.slug}/`
       );
-      await expect(card.locator(".generation-streamer-card__action")).toContainText(
-        "プロフィール・使用デバイスを見る"
+      await expect(card.locator(".streamer-card__link")).toContainText(
+        "プロフィールを見る"
       );
+      const shortcut = card.locator(".device-shortcut");
+      const count = streamer.devices?.length ?? 0;
+      await expect(shortcut).toHaveCount(count ? 1 : 0);
+      if (count) {
+        await expect(shortcut).toHaveAttribute("href", "/streamers/" + streamer.slug + "/#devices");
+        await expect(shortcut.locator("strong")).toHaveText(count + "件");
+      }
 
       const profileImage = getDisplayProfileImage(
         streamer.profileImage,

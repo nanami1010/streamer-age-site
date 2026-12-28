@@ -57,7 +57,9 @@ test("トップページにJSONと一致する167件のカードを表示する"
         birthday: facts[1]?.querySelector("dd")?.textContent?.trim() ?? "",
         age: age?.textContent?.trim() ?? "",
         birthDate: age?.dataset.birth ?? "",
-        detail: card.querySelector(".streamer-card__detail")?.textContent?.trim() ?? "",
+        detail: link?.textContent?.trim() ?? "",
+        devicesHref: card.querySelector(".device-shortcut")?.getAttribute("href") ?? null,
+        count: card.querySelector(".device-shortcut strong")?.textContent ?? null,
         href: link?.getAttribute("href") ?? ""
       };
     })
@@ -81,8 +83,11 @@ test("トップページにJSONと一致する167件のカードを表示する"
     expect(card?.age, `${context} の年齢`).toBe(age === null ? "未確認" : `${age}歳`);
     expect(card?.birthDate, `${context} の生年月日データ`).toBe(streamer.birthDate ?? "");
     expect(card?.detail, `${context} の詳細リンク文言`).toContain(
-      "プロフィール・使用デバイスを見る"
+      "プロフィールを見る"
     );
+    const n = streamer.devices?.length ?? 0;
+    expect(card?.devicesHref, context).toBe(n ? href + "#devices" : null);
+    expect(card?.count, context).toBe(n ? n + "件" : null);
     expect(card?.href, `${context} の詳細リンク先`).toBe(href);
   }
 });

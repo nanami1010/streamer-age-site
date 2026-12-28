@@ -32,6 +32,13 @@ export type DeviceAffiliateLinksByProduct = Readonly<
 // 表示名ではなく、src/config/device-products.ts の安定したproductIdをキーにする。
 // 楽天の「テキストのみ」発行コード。商品名を含む表示文だけを編集した。
 export const DEVICE_AFFILIATE_LINKS: DeviceAffiliateLinksByProduct = Object.freeze({
+  "apple-earpods-3-5mm": {
+    amazon: {
+      url: "https://www.amazon.co.jp/dp/B0D7GV4H51?th=1&linkCode=ll2&tag=streamerage-22&linkId=c0137cebd70f3ec4848b87fa14abf84e&ref_=as_li_ss_tl",
+      issuedBy: "associates-toolbar"
+    },
+    rakuten: '<a href="https://hb.afl.rakuten.co.jp/ichiba/5b90b245.1d70267a.5b90b246.8ee80a36/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2F087481ai%2F2100000017102%2F&link_type=text&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJ0ZXh0Iiwic2l6ZSI6IjI0MHgyNDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MCwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9" target="_blank" rel="nofollow sponsored noopener" style="word-wrap:break-word;">EarPods with 3.5mm Headphone Plugを楽天市場で見る</a>'
+  },
   "audio-technica-at2035": {
     amazon: {
       url: "https://www.amazon.co.jp/dp/B092HZTM47?&linkCode=ll2&tag=streamerage-22&linkId=9cae594e2cf8cc958ed57d592c7cd74f&ref_=as_li_ss_tl",
@@ -52,6 +59,9 @@ export const DEVICE_AFFILIATE_LINKS: DeviceAffiliateLinksByProduct = Object.free
       issuedBy: "associates-toolbar"
     },
     rakuten: '<a href="https://hb.afl.rakuten.co.jp/ichiba/5b8b8998.d4ccf450.5b8b8999.032f3625/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Flogicool%2Fg-ppd-004wl-strk%2F&link_type=text&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJ0ZXh0Iiwic2l6ZSI6IjI0MHgyNDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MCwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9" target="_blank" rel="nofollow sponsored noopener" style="word-wrap:break-word;">PRO X2 SUPERSTRIKEを楽天市場で見る</a>'
+  },
+  "razer-viper-v3-pro-faker-edition": {
+    rakuten: '<a href="https://hb.afl.rakuten.co.jp/ichiba/5b90b1b9.2ba078ea.5b90b1ba.16d404bf/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbiccamera%2F8886419334934%2F&link_type=text&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJ0ZXh0Iiwic2l6ZSI6IjI0MHgyNDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MCwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9" target="_blank" rel="nofollow sponsored noopener" style="word-wrap:break-word;">Viper V3 Pro Faker Editionを楽天市場で見る</a>'
   },
   "sony-inzone-buds-wf-g700n": {
     rakuten: '<a href="https://hb.afl.rakuten.co.jp/ichiba/5b8ccdb9.6e0d22d9.5b8ccdba.16ba1c64/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fakindo%2Fwf-g700n-v%2F&link_type=text&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJ0ZXh0Iiwic2l6ZSI6IjI0MHgyNDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MCwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9" target="_blank" rel="nofollow sponsored noopener" style="word-wrap:break-word;">INZONE Buds Glass Purpleを楽天市場で見る</a>'
@@ -117,6 +127,8 @@ function validateAmazonAffiliateLink(
 
 // 掲載を確認した店舗と品番の組合せだけを許可。発行HTMLは再構成しない。
 const rakutenShops: Partial<Record<DeviceProductId, string>> = {
+  "apple-earpods-3-5mm": "087481ai",
+  "razer-viper-v3-pro-faker-edition": "biccamera",
   "audio-technica-at2035": "mikidj",
   "benq-zowie-xl2566x-plus": "benq-directshop",
   "logicool-pro-x2-superstrike": "logicool",

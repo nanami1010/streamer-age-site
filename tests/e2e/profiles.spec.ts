@@ -278,10 +278,11 @@ test.describe("全配信者のプロフィール", () => {
           await expect(card).not.toContainText("現在使用中");
           await expect(card.locator("a[rel~=sponsored]")).toHaveCount(0);
           const hasAmazon = [
+            "apple-earpods-3-5mm",
             "audio-technica-at2035", "shure-sm7db", "benq-zowie-xl2566x-plus", "logicool-pro-x2-superstrike",
             "sony-inzone-m10s-ii-sdm-27q102"
           ].includes(device.productId);
-          const promoted = hasAmazon || device.productId === "sony-inzone-buds-wf-g700n";
+          const promoted = hasAmazon || ["sony-inzone-buds-wf-g700n", "razer-viper-v3-pro-faker-edition"].includes(device.productId);
           await expect(card.locator("[data-amazon]")).toHaveCount(hasAmazon ? 1 : 0);
           const label = device.productId === "sony-inzone-buds-wf-g700n" ? "INZONE Buds Glass Purple"
             : device.productId === "sony-inzone-m10s-ii-sdm-27q102" ? "INZONE M10S II"

@@ -1,0 +1,76 @@
+---
+interface Props {
+  name: string;
+  slug: string;
+  deviceCount: number;
+}
+const { name, slug, deviceCount } = Astro.props;
+const href = `/streamers/${slug}/`;
+---
+
+<div class="card-links">
+  <a class="streamer-card__link" href={href} aria-label={name + "のプロフィールを見る"}>
+    プロフィールを見る <span aria-hidden="true">→</span>
+  </a>
+  {deviceCount > 0 && (
+    <a class="device-shortcut" href={href + "#devices"} aria-label={name + "の使用デバイス" + deviceCount + "件を見る"}>
+      使用デバイス <strong>{deviceCount}件</strong>
+    </a>
+  )}
+</div>
+
+<style>
+  .card-links {
+    container-type: inline-size;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 12px;
+    margin-bottom: -10px;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    gap: 5px;
+    font-weight: 800;
+    text-decoration: none;
+    border-radius: 8px;
+    color: #5842bd;
+    font-size: 13px;
+  }
+
+  /* カード全体をプロフィールへのリンクとし、機材へのリンクだけを手前に置く。 */
+  .streamer-card__link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .device-shortcut {
+    position: relative;
+    color: #0f766e;
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+
+  strong {
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--color-teal-soft);
+  }
+
+  @container (max-width: 275px) {
+    a { font-size: 12px; gap: 3px; }
+    .device-shortcut { padding-inline: 0; }
+    strong { padding-inline: 4px; }
+  }
+
+  a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  a:focus-visible { outline: 3px solid #7559e8; outline-offset: 2px; }
+</style>

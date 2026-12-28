@@ -34,6 +34,16 @@ export const photos = [
     id: "sony-inzone-m10s-ii-sdm-27q102",
     url: "https://image.rakuten.co.jp/tanaka-denki/cabinet/sony/consumergoods/inzone-m10s-1.jpg?_ex=240x240",
     hash: "90a5a71bbefef311b2488b8b28766cd7628d2c7c1bf74cde084840e7d52e9d25"
+  },
+  {
+    id: "apple-earpods-3-5mm",
+    url: "https://thumbnail.image.rakuten.co.jp/@0_mall/087481ai/cabinet/nrmsimg5/2100000017102.jpg?_ex=240x240",
+    hash: "37052d44dff1c1c7bc349fc023a35dfa254aadd5251702f4d099e9c55584d844"
+  },
+  {
+    id: "razer-viper-v3-pro-faker-edition",
+    url: "https://thumbnail.image.rakuten.co.jp/@0_mall/biccamera/cabinet/product/18251/00000015373406_a01.jpg?_ex=240x240",
+    hash: "30399932811dcc2ad6fc2099dd9869511cbf424be9ef18973f84f99f3ebea583"
   }
 ];
 

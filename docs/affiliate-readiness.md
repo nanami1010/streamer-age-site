@@ -1,5 +1,18 @@
 # STREAMER AGE アフィリエイト掲載記録と導入前監査
 
+## 2026年12月28日　Faker Editionと3.5mm有線イヤホン
+
+デバイス一覧と該当プロフィールに3リンクを追加する。合計8製品、楽天市場8件、Amazon.co.jp 6件。使用記録と確認日は変更しない。
+
+| 配信者 | 対象製品 | 楽天市場 | Amazon.co.jp |
+| --- | --- | --- | --- |
+| k4sen | [Razer Viper V3 Pro Faker Edition](https://www.razer.com/jp-jp/gaming-mice/razer-viper-v3-pro/RZ01-05120500-R3M1) | [楽天ビック](https://biccamera.rakuten.co.jp/item/8886419334934/) | 未掲載 |
+| 1tappy | Apple EarPods（3.5mmヘッドフォンプラグ） | [国内正規品](https://item.rakuten.co.jp/087481ai/2100000017102/) | [B0D7GV4H51](https://www.amazon.co.jp/dp/B0D7GV4H51) |
+
+- マウスはRZ01-05120500-R3M1に限定する。Amazonの候補は確認時に中古品が選択されていたため除外した。
+- EarPodsは3.5mmの単品を対象とし、Lightning、USB-C、箱なしのバルク品は除外した。楽天の販売型番MWU53FE/Aは販売ページの情報で、本人が使用型番まで明示したとは扱わない。
+- 確認時の楽天の納期目安はマウスが約2〜3週間、イヤホンが3〜5営業日。納期は変動するためサイトには固定表示しない。両製品とも楽天のリンク作成画面で1枚目の240px写真を選び、加工せずに利用する。
+
 ## 2026年12月27日　k4senのINZONE 2製品
 
 デバイス一覧とk4senのプロフィールで次の3リンクを追加する。合計は楽天6件、Amazon 5件。確認した商品ページは以下の通り。各商品の使用情報は[本人の動画](https://www.youtube.com/watch?v=bmn1il-BCrk&t=165s)に基づく既存記録を維持する。

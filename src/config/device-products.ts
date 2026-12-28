@@ -50,7 +50,9 @@ export const DEVICE_PRODUCTS = Object.freeze([
     "apple-earpods-3-5mm",
     "イヤホン",
     "Apple",
-    "EarPods with 3.5mm Headphone Plug"
+    "EarPods with 3.5mm Headphone Plug",
+    "confirmed",
+    { modelNumber: "MWU53FE/A", asin: "B0D7GV4H51", rakutenProductCode: "2100000017102" }
   ),
   defineProduct("razer-deathadder-v3-pro", "マウス", "Razer", "DeathAdder V3 Pro"),
   defineProduct("vaxee-pa-winter22", "マウスパッド", "VAXEE", "PA Winter22"),
@@ -93,7 +95,9 @@ export const DEVICE_PRODUCTS = Object.freeze([
     "razer-viper-v3-pro-faker-edition",
     "マウス",
     "Razer",
-    "Viper V3 Pro Faker Edition"
+    "Viper V3 Pro Faker Edition",
+    "confirmed",
+    { modelNumber: "RZ01-05120500-R3M1", rakutenProductCode: "8886419334934" }
   ),
   defineProduct(
     "vspo-kisaragi-ren-keyboard",

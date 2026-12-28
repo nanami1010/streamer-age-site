@@ -1,5 +1,6 @@
 ---
 import StreamerSearch from "../components/StreamerSearch.astro";
+import StreamerCardLinks from "../components/StreamerCardLinks.astro";
 import Layout from "../layouts/Layout.astro";
 import { amazonDisclosure } from "../lib/affiliate-disclosure";
 import { getDisplayProfileImage } from "../lib/profile-image";
@@ -45,7 +46,6 @@ const schoolYears = Array.from(
       <div id="streamer-list" class="streamer-grid">
         {streamers.map((streamer) => {
           const age = calculateAge(streamer.birthDate);
-          const profileUrl = `/streamers/${streamer.slug}/`;
           const initial = streamer.name.trim().charAt(0).toUpperCase();
           const profileImage = getDisplayProfileImage(
             streamer.profileImage,
@@ -63,64 +63,64 @@ const schoolYears = Array.from(
               )}
               data-birth-date={streamer.birthDate ?? ""}
             >
-              <a class="streamer-card__link" href={profileUrl}>
-                <div class="streamer-card__header">
-                  <div class="streamer-card__avatar">
-                    {profileImage ? (
-                      <img
-                        src={profileImage.src}
-                        alt={profileImage.alt}
-                        width="72"
-                        height="72"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    ) : (
-                      <span aria-hidden="true">{initial}</span>
-                    )}
-                    {profileImage?.credit && (
-                      <small class="streamer-card__image-credit">
-                        {profileImage.credit}
-                      </small>
-                    )}
-                  </div>
-
-                  <div class="streamer-card__identity">
-                    <h2>{streamer.name}</h2>
-                    <p class="streamer-card__affiliation">
-                      {streamer.affiliation ?? "所属なし"}
-                    </p>
-                  </div>
-                </div>
-
-                <div class="streamer-card__names">
-                  <p>読み：{streamer.nameKana}</p>
-                  {streamer.aliases.length > 0 && (
-                    <p>別名：{streamer.aliases.join("・")}</p>
+              <div class="streamer-card__header">
+                <div class="streamer-card__avatar">
+                  {profileImage ? (
+                    <img
+                      src={profileImage.src}
+                      alt={profileImage.alt}
+                      width="72"
+                      height="72"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : (
+                    <span aria-hidden="true">{initial}</span>
+                  )}
+                  {profileImage?.credit && (
+                    <small class="streamer-card__image-credit">
+                      {profileImage.credit}
+                    </small>
                   )}
                 </div>
 
-                <div class="streamer-card__genres" aria-label="ジャンル">
-                  {streamer.genres.map((genre) => <span>{genre}</span>)}
+                <div class="streamer-card__identity">
+                  <h2>{streamer.name}</h2>
+                  <p class="streamer-card__affiliation">
+                    {streamer.affiliation ?? "所属なし"}
+                  </p>
                 </div>
+              </div>
 
-                <dl class="streamer-card__facts">
-                  <div>
-                    <dt>年齢</dt>
-                    <dd data-birth={streamer.birthDate ?? ""}>
-                      {age === null ? "未確認" : `${age}歳`}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>誕生日</dt>
-                    <dd>{formatBirthday(streamer.birthDate, streamer.birthMonthDay)}</dd>
-                  </div>
-                </dl>
+              <div class="streamer-card__names">
+                <p>読み：{streamer.nameKana}</p>
+                {streamer.aliases.length > 0 && (
+                  <p>別名：{streamer.aliases.join("・")}</p>
+                )}
+              </div>
 
-                <span class="streamer-card__detail">
-                  プロフィール・使用デバイスを見る <span aria-hidden="true">→</span>
-                </span>
-              </a>
+              <div class="streamer-card__genres" aria-label="ジャンル">
+                {streamer.genres.map((genre) => <span>{genre}</span>)}
+              </div>
+
+              <dl class="streamer-card__facts">
+                <div>
+                  <dt>年齢</dt>
+                  <dd data-birth={streamer.birthDate ?? ""}>
+                    {age === null ? "未確認" : `${age}歳`}
+                  </dd>
+                </div>
+                <div>
+                  <dt>誕生日</dt>
+                  <dd>{formatBirthday(streamer.birthDate, streamer.birthMonthDay)}</dd>
+                </div>
+              </dl>
+
+              <StreamerCardLinks
+                name={streamer.name}
+                slug={streamer.slug}
+                deviceCount={streamer.devices?.length ?? 0}
+              />
             </article>
           );
         })}
@@ -222,6 +222,10 @@ const schoolYears = Array.from(
   }
 
   .streamer-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
     min-width: 0;
     overflow: hidden;
     border: 1px solid var(--color-border);
@@ -242,21 +246,6 @@ const schoolYears = Array.from(
     border-color: #c8c0f5;
     box-shadow: 0 18px 48px rgb(15 23 42 / 13%);
     transform: translateY(-3px);
-  }
-
-  .streamer-card__link {
-    display: flex;
-    min-height: 100%;
-    padding: 24px;
-    color: inherit;
-    flex-direction: column;
-    text-decoration: none;
-  }
-
-  .streamer-card__link:focus-visible {
-    border-radius: inherit;
-    outline: 3px solid rgb(117 89 232 / 35%);
-    outline-offset: -3px;
   }
 
   .streamer-card__header {
@@ -387,18 +376,6 @@ const schoolYears = Array.from(
     line-height: 1;
   }
 
-  .streamer-card__detail {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-top: 22px;
-    color: var(--color-purple);
-    font-size: 13px;
-    font-weight: 800;
-    white-space: nowrap;
-  }
-
   @media (max-width: 600px) {
     .device-directory-link {
       width: min(calc(100% - 32px), var(--content-width));
@@ -417,7 +394,7 @@ const schoolYears = Array.from(
       gap: 16px;
     }
 
-    .streamer-card__link {
+    .streamer-card {
       padding: 20px;
     }
 

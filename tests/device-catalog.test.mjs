@@ -446,12 +446,12 @@ test("商品同一性が未確認の製品にはAmazonリンクを設定でき�
   );
 });
 
-test("Amazonは対象5製品の単品ASINに限定し、広告開示と登録を揃える", () => {
-  const ids = ["audio-technica-at2035", "benq-zowie-xl2566x-plus", "logicool-pro-x2-superstrike", "shure-sm7db", "sony-inzone-m10s-ii-sdm-27q102"];
+test("Amazonは対象6製品の単品ASINに限定し、広告開示と登録を揃える", () => {
+  const ids = ["apple-earpods-3-5mm", "audio-technica-at2035", "benq-zowie-xl2566x-plus", "logicool-pro-x2-superstrike", "shure-sm7db", "sony-inzone-m10s-ii-sdm-27q102"];
   assert.deepEqual(Object.keys(DEVICE_AFFILIATE_LINKS).filter(id => DEVICE_AFFILIATE_LINKS[id].amazon).sort(), ids);
   assert.equal(amazonDisclosure, "Amazonのアソシエイトとして、STREAMER AGEは適格販売により収入を得ています。");
   for (const [index, id] of ids.entries()) {
-    const asin = ["B092HZTM47", "B0DJQG25DW", "B0GGWQ7HZ2", "B0CCSVYWMH", "B0GW82217C"][index];
+    const asin = ["B0D7GV4H51", "B092HZTM47", "B0DJQG25DW", "B0GGWQ7HZ2", "B0CCSVYWMH", "B0GW82217C"][index];
     const issued = new URL(getDeviceAffiliateLinks(id).amazon);
     assert.equal(issued.origin, "https://www.amazon.co.jp");
     assert.equal(issued.pathname, "/dp/" + asin);
@@ -486,7 +486,7 @@ test("楽天は確認した製品、店舗、商品番号と発行形式の組�
   const id = "audio-technica-at2035";
   const html = DEVICE_AFFILIATE_LINKS[id].rakuten;
   const other = DEVICE_AFFILIATE_LINKS["shure-sm7db"].rakuten;
-  assert.deepEqual(Object.keys(DEVICE_AFFILIATE_LINKS).sort(), [id, "benq-zowie-xl2566x-plus", "logicool-pro-x2-superstrike", "shure-sm7db", "sony-inzone-buds-wf-g700n", "sony-inzone-m10s-ii-sdm-27q102"]);
+  assert.deepEqual(Object.keys(DEVICE_AFFILIATE_LINKS).sort(), ["apple-earpods-3-5mm", id, "benq-zowie-xl2566x-plus", "logicool-pro-x2-superstrike", "razer-viper-v3-pro-faker-edition", "shure-sm7db", "sony-inzone-buds-wf-g700n", "sony-inzone-m10s-ii-sdm-27q102"]);
   assert.equal(getDeviceAffiliateLinks(id).rakuten.label, "AT2035を楽天市場で見る");
   const monitorId = "benq-zowie-xl2566x-plus";
   const monitor = DEVICE_AFFILIATE_LINKS[monitorId].rakuten;
@@ -532,7 +532,24 @@ test("初代M10Sや色違いのイヤホンへ誘導しない", () => {
   }
 });
 
-test("全HTMLで楽天6製品・Amazon5製品の発行リンクと掲載先を照合する", () => {
+test("EarPodsは3.5mm版、ViperはFaker Editionの販売先だけに限定する", () => {
+  const pods = "apple-earpods-3-5mm";
+  const faker = "razer-viper-v3-pro-faker-edition";
+  assert.equal(getDeviceProduct(pods).commerceIdentifiers.modelNumber, "MWU53FE/A");
+  assert.equal(getDeviceProduct(faker).commerceIdentifiers.modelNumber, "RZ01-05120500-R3M1");
+  assert.equal(getDeviceAffiliateLinks(faker).amazon, undefined);
+  const amazon = DEVICE_AFFILIATE_LINKS[pods].amazon;
+  assert.throws(() => getDeviceAffiliateLinks(pods, {
+    [pods]: { amazon: { ...amazon, url: amazon.url.replace("B0D7GV4H51", "B0DCJGJ1K8") } }
+  }), /ASIN/);
+  for (const [id, shop, code] of [[pods, "087481ai", "2100000017102"], [faker, "biccamera", "8886419334934"]]) {
+    const html = DEVICE_AFFILIATE_LINKS[id].rakuten;
+    assert.ok(decodeURIComponent(html).includes("https://item.rakuten.co.jp/" + shop + "/" + code + "/"));
+    assert.throws(() => getDeviceAffiliateLinks(id, { [id]: { rakuten: html.replace(code, "other") } }), /楽天/);
+  }
+});
+
+test("全HTMLで楽天8製品・Amazon6製品の発行リンクと掲載先を照合する", () => {
   const root = new URL("../dist/client/", import.meta.url);
   const at = DEVICE_AFFILIATE_LINKS["audio-technica-at2035"].rakuten;
   const sm = DEVICE_AFFILIATE_LINKS["shure-sm7db"].rakuten;
@@ -540,9 +557,12 @@ test("全HTMLで楽天6製品・Amazon5製品の発行リンクと掲載先を�
   const mouse = DEVICE_AFFILIATE_LINKS["logicool-pro-x2-superstrike"].rakuten;
   const buds = DEVICE_AFFILIATE_LINKS["sony-inzone-buds-wf-g700n"].rakuten;
   const sony = DEVICE_AFFILIATE_LINKS["sony-inzone-m10s-ii-sdm-27q102"].rakuten;
+  const earPods = DEVICE_AFFILIATE_LINKS["apple-earpods-3-5mm"].rakuten;
+  const faker = DEVICE_AFFILIATE_LINKS["razer-viper-v3-pro-faker-edition"].rakuten;
   const pages = new Map([
-    ["devices/index.html", [at, sm, monitor, mouse, buds, sony]],
-    ["streamers/k4sen/index.html", [buds, sony]],
+    ["devices/index.html", [at, sm, monitor, mouse, buds, sony, earPods, faker]],
+    ["streamers/k4sen/index.html", [buds, sony, faker]],
+    ["streamers/1tappy/index.html", [earPods]],
     ["streamers/ta1yo/index.html", [mouse]],
     ["streamers/laz/index.html", [monitor]],
     ["streamers/shomaru7/index.html", [at]],
