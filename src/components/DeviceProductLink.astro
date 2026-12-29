@@ -10,6 +10,9 @@ const props = Astro.props;
 const label = props.store === "rakuten" ? props.link.label : getDeviceLabel(props.productId, props.productName).name + "をAmazonで見る";
 ---
 
+{props.store === "rakuten" && props.link.note && (
+  <small class="product-note">{props.link.note}</small>
+)}
 <div
   class:list={["product-link", props.store]}
   data-rakuten={props.store === "rakuten" || undefined}
@@ -29,6 +32,7 @@ const label = props.store === "rakuten" ? props.link.label : getDeviceLabel(prop
 </div>
 
 <style>
+  .product-note { color: var(--color-text-muted); font-size: 12px; line-height: 1.6; }
   .product-link {
     position: relative;
     min-width: 0;

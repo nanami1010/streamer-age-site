@@ -122,7 +122,12 @@ export const DEVICE_PRODUCTS = Object.freeze([
     "confirmed",
     { modelNumber: "SDM-27Q102", asin: "B0GW82217C", rakutenProductCode: "sdm-27q10s2" }
   ),
-  defineProduct("neumann-bcm-104", "マイク", "Neumann", "BCM 104"),
+  defineProduct("neumann-bcm-104", "マイク", "Neumann", "BCM 104", "confirmed", {
+    modelNumber: "008483",
+    jan: "4006087084830",
+    asin: "B004ZXNN66",
+    rakutenProductCode: "mt0113615"
+  }),
   defineProduct("vaxee-np-01s-v3", "マウス", "VAXEE", "NP-01S V3"),
   defineProduct("zenaim-60", "キーボード", "ZENAIM", "ZENAIM 60%"),
   defineProduct("benq-zowie-xl2566x-plus", "モニター", "BenQ ZOWIE", "XL2566X+", "confirmed", {
@@ -270,7 +275,7 @@ export const DEVICE_PRODUCTS = Object.freeze([
     "Magewell",
     "Pro Capture Dual HDMI",
     "confirmed",
-    { modelNumber: "11080" }
+    { modelNumber: "11080", asin: "B01E2N9TK2", rakutenProductCode: "pro-capture-dual-hdmi" }
   ),
   defineProduct(
     "grapht-command-trigger-for-pc",

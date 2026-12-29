@@ -1,4 +1,6 @@
 ---
+import bcm104 from "../assets/devices/neumann-bcm-104.webp";
+import dualHdmi from "../assets/devices/magewell-pro-capture-dual-hdmi.webp";
 import earPods from "../assets/devices/apple-earpods-3-5mm.webp";
 import faker from "../assets/devices/razer-viper-v3-pro-faker-edition.webp";
 import at2035 from "../assets/devices/audio-technica-at2035.webp";
@@ -15,6 +17,8 @@ interface Props {
 const { productId } = Astro.props;
 // 楽天の商品リンクと同じカード内でのみ使う。取得元は docs/affiliate-readiness.md に記録。
 const photos: Record<string, typeof at2035> = {
+  "neumann-bcm-104": bcm104,
+  "magewell-pro-capture-dual-hdmi": dualHdmi,
   "apple-earpods-3-5mm": earPods,
   "razer-viper-v3-pro-faker-edition": faker,
   "audio-technica-at2035": at2035,

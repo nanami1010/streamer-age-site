@@ -213,7 +213,7 @@ test("プロフィールから機材に直接移動し、初代とM10S IIを区�
   await expect(second.locator(".product-link")).toHaveCount(2);
   await expect(second.locator(".model")).toHaveText("（SDM-27Q102）");
   await expect(second.locator(".purchase-links")).not.toContainText("SDM-27Q102");
-  await expect(page.locator("#devices .device-thumbnail")).toHaveCount(3);
+  await expect(page.locator("#devices .device-thumbnail")).toHaveCount(4);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
@@ -222,7 +222,7 @@ test("購入先と広告開示が対象製品の絞り込みに追従する", as
   const notice = page.locator(".affiliate-disclosure");
   const visible = page.locator("[data-device-card]:visible");
   for (const [type, rakuten, amazon] of [
-    ["キーボード", 0, 0], ["イヤホン", 2, 1], ["マウス", 2, 1], ["マイク", 2, 2], ["モニター", 2, 2], ["", 8, 6]
+    ["キーボード", 0, 0], ["イヤホン", 2, 1], ["マウス", 2, 1], ["マイク", 3, 3], ["キャプチャーボード", 1, 1], ["モニター", 2, 2], ["", 10, 8]
   ] as const) {
     await page.locator("[data-device-filter]").selectOption(type);
     await expect(visible.locator("[data-rakuten]")).toHaveCount(rakuten);
@@ -231,15 +231,36 @@ test("購入先と広告開示が対象製品の絞り込みに追従する", as
     await expect(notice).toBeVisible({ visible: rakuten + amazon > 0 });
     await expect(notice.locator("[data-amazon-disclosure]")).toBeVisible({ visible: amazon > 0 });
   }
-  await expect(visible.locator(".purchase-links .pr")).toHaveText(Array(14).fill("PR"));
-  await expect(visible.locator('.sample[aria-disabled="true"]')).toHaveCount(14);
+  await expect(visible.locator(".purchase-links .pr")).toHaveText(Array(18).fill("PR"));
+  await expect(visible.locator('.sample[aria-disabled="true"]')).toHaveCount(18);
   await expect(page.locator("a[rel~=sponsored]")).toHaveCount(0);
 });
 
-test("楽天の写真は8製品の名前の右に収め、出典と購入リンクの位置を保つ", async ({ page }) => {
+test("型番で販売先と購入前の注意を絞り込み、プロフィールでも同じ注意を表示する", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 880 });
+  for (const [query, id, slug, note] of [
+    ["008483", "neumann-bcm-104", "k4sen", "マイクアームは付属しません"],
+    ["11080", "magewell-pro-capture-dual-hdmi", "shaka", "返品不可"]
+  ]) {
+    await page.goto("/devices/");
+    await page.getByRole("searchbox").fill(query);
+    await expect(page.locator("[data-device-card]:visible")).toHaveCount(1);
+    const card = page.locator('[data-device-product-id="' + id + '"]');
+    for (const view of ["catalog", "profile"]) {
+      if (view === "profile") await page.goto("/streamers/" + slug + "/#devices");
+      await expect(card).toBeVisible();
+      await expect(card.locator(".product-note")).toContainText(note);
+      await expect(card.locator(".product-link .pr")).toHaveText(["PR", "PR"]);
+      await expect(card.locator("a[rel~=sponsored]")).toHaveCount(0);
+      expect(await card.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    }
+  }
+});
+
+test("楽天の写真は10製品の名前の右に収め、出典と購入リンクの位置を保つ", async ({ page }) => {
   await page.goto("/devices/");
-  await expect(page.locator(".device-thumbnail")).toHaveCount(8);
-  for (const id of ["apple-earpods-3-5mm", "razer-viper-v3-pro-faker-edition", "audio-technica-at2035", "shure-sm7db", "benq-zowie-xl2566x-plus", "logicool-pro-x2-superstrike", "sony-inzone-buds-wf-g700n", "sony-inzone-m10s-ii-sdm-27q102"]) {
+  await expect(page.locator(".device-thumbnail")).toHaveCount(10);
+  for (const id of ["magewell-pro-capture-dual-hdmi", "neumann-bcm-104", "apple-earpods-3-5mm", "razer-viper-v3-pro-faker-edition", "audio-technica-at2035", "shure-sm7db", "benq-zowie-xl2566x-plus", "logicool-pro-x2-superstrike", "sony-inzone-buds-wf-g700n", "sony-inzone-m10s-ii-sdm-27q102"]) {
     const card = page.locator('[data-device-product-id="' + id + '"]');
     const photo = card.locator(".device-thumbnail");
     await expect(photo).toHaveAttribute("src", new RegExp(id));

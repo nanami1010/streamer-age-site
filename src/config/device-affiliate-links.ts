@@ -21,7 +21,7 @@ export interface DeviceAffiliateLinkConfig {
 
 export interface ResolvedDeviceAffiliateLinks {
   amazon?: string;
-  rakuten?: { html: string; label: string };
+  rakuten?: { html: string; label: string; note?: string };
 }
 
 export type DeviceAffiliateLinksByProduct = Readonly<
@@ -59,6 +59,20 @@ export const DEVICE_AFFILIATE_LINKS: DeviceAffiliateLinksByProduct = Object.free
       issuedBy: "associates-toolbar"
     },
     rakuten: '<a href="https://hb.afl.rakuten.co.jp/ichiba/5b8b8998.d4ccf450.5b8b8999.032f3625/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Flogicool%2Fg-ppd-004wl-strk%2F&link_type=text&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJ0ZXh0Iiwic2l6ZSI6IjI0MHgyNDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MCwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9" target="_blank" rel="nofollow sponsored noopener" style="word-wrap:break-word;">PRO X2 SUPERSTRIKEを楽天市場で見る</a>'
+  },
+  "neumann-bcm-104": {
+    amazon: {
+      url: "https://www.amazon.co.jp/dp/B004ZXNN66?&linkCode=ll2&tag=streamerage-22&linkId=9e4c452b6f782cfe437b2fa4057c2482&ref_=as_li_ss_tl",
+      issuedBy: "associates-toolbar"
+    },
+    rakuten: '<a href="https://hb.afl.rakuten.co.jp/ichiba/5b9ca758.21840154.5b9ca759.c6494166/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fshimamuragakki%2Fmt0113615%2F&link_type=text&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJ0ZXh0Iiwic2l6ZSI6IjI0MHgyNDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MCwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9" target="_blank" rel="nofollow sponsored noopener" style="word-wrap:break-word;">BCM 104を楽天市場で見る</a>'
+  },
+  "magewell-pro-capture-dual-hdmi": {
+    amazon: {
+      url: "https://www.amazon.co.jp/dp/B01E2N9TK2?&linkCode=ll2&tag=streamerage-22&linkId=481f50e4f96dde9a0185bd56294d80e7&ref_=as_li_ss_tl",
+      issuedBy: "associates-toolbar"
+    },
+    rakuten: '<a href="https://hb.afl.rakuten.co.jp/ichiba/5b9ca756.c41bf602.5b9ca757.306f562f/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbc-direct-shop%2Fpro-capture-dual-hdmi%2F&link_type=text&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJ0ZXh0Iiwic2l6ZSI6IjI0MHgyNDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MCwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9" target="_blank" rel="nofollow sponsored noopener" style="word-wrap:break-word;">Pro Capture Dual HDMIを楽天市場で見る</a>'
   },
   "razer-viper-v3-pro-faker-edition": {
     rakuten: '<a href="https://hb.afl.rakuten.co.jp/ichiba/5b90b1b9.2ba078ea.5b90b1ba.16d404bf/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbiccamera%2F8886419334934%2F&link_type=text&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJ0ZXh0Iiwic2l6ZSI6IjI0MHgyNDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MCwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9" target="_blank" rel="nofollow sponsored noopener" style="word-wrap:break-word;">Viper V3 Pro Faker Editionを楽天市場で見る</a>'
@@ -127,6 +141,8 @@ function validateAmazonAffiliateLink(
 
 // 掲載を確認した店舗と品番の組合せだけを許可。発行HTMLは再構成しない。
 const rakutenShops: Partial<Record<DeviceProductId, string>> = {
+  "neumann-bcm-104": "shimamuragakki",
+  "magewell-pro-capture-dual-hdmi": "bc-direct-shop",
   "apple-earpods-3-5mm": "087481ai",
   "razer-viper-v3-pro-faker-edition": "biccamera",
   "audio-technica-at2035": "mikidj",
@@ -135,6 +151,11 @@ const rakutenShops: Partial<Record<DeviceProductId, string>> = {
   "sony-inzone-buds-wf-g700n": "akindo",
   "sony-inzone-m10s-ii-sdm-27q102": "tanaka-denki",
   "shure-sm7db": "r-kojima"
+};
+
+const rakutenNotes: Partial<Record<DeviceProductId, string>> = {
+  "magewell-pro-capture-dual-hdmi": "楽天市場の販売店は「返品不可」と案内しています。購入前に対応機種と返品条件をご確認ください。",
+  "neumann-bcm-104": "リンク先はマイク単品です。写真のマイクアームは付属しません。"
 };
 
 function validateRakutenLink(id: DeviceProductId, html: string) {
@@ -152,7 +173,7 @@ function validateRakutenLink(id: DeviceProductId, html: string) {
   ) {
     throw new Error("楽天の発行形式、商品名または販売先が一致しません: " + id);
   }
-  return { html, label: match[2] };
+  return { html, label: match[2], note: rakutenNotes[id] };
 }
 
 export function getDeviceAffiliateLinks(

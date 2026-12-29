@@ -278,6 +278,7 @@ test.describe("全配信者のプロフィール", () => {
           await expect(card).not.toContainText("現在使用中");
           await expect(card.locator("a[rel~=sponsored]")).toHaveCount(0);
           const hasAmazon = [
+            "magewell-pro-capture-dual-hdmi", "neumann-bcm-104",
             "apple-earpods-3-5mm",
             "audio-technica-at2035", "shure-sm7db", "benq-zowie-xl2566x-plus", "logicool-pro-x2-superstrike",
             "sony-inzone-m10s-ii-sdm-27q102"

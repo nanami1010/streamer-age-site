@@ -33,11 +33,14 @@ const birthdaySummary = streamer.birthDate
   : streamer.birthMonthDay
     ? `${streamer.name}の誕生日は${birthday}です。生年と年齢は未確認です。`
     : `${streamer.name}の生年月日と年齢は未確認です。`;
+const devices = streamer.devices ?? [];
+const deviceTypes = [...new Set(devices.map((device) => device.type))];
+const deviceExamples = deviceTypes.slice(0, 3).join("、") + (deviceTypes.length > 3 ? "など" : "");
 const profileSummary = [
   birthdaySummary,
   streamer.affiliation ? `所属は${streamer.affiliation}です。` : "",
-  streamer.devices?.length
-    ? `使用デバイス${streamer.devices.length}件と情報の出典も掲載しています。`
+  devices.length
+    ? `使用デバイス${devices.length}件（${deviceExamples}）を出典付きで紹介します。`
     : ""
 ].join("");
 const initial = streamer.name.trim().charAt(0).toUpperCase();
@@ -58,7 +61,7 @@ const birthdaySources = birthdaySourceField
 ---
 
 <Layout
-  title={`${streamer.name}の${profileTopic} | STREAMER AGE`}
+  title={`${streamer.name}の${profileTopic}${devices.length ? "・使用デバイス" : ""} | STREAMER AGE`}
   description={profileSummary}
   canonicalPath={`/streamers/${streamer.slug}/`}
   ogType="profile"

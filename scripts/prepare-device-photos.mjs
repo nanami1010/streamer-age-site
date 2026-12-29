@@ -44,6 +44,16 @@ export const photos = [
     id: "razer-viper-v3-pro-faker-edition",
     url: "https://thumbnail.image.rakuten.co.jp/@0_mall/biccamera/cabinet/product/18251/00000015373406_a01.jpg?_ex=240x240",
     hash: "30399932811dcc2ad6fc2099dd9869511cbf424be9ef18973f84f99f3ebea583"
+  },
+  {
+    id: "neumann-bcm-104",
+    url: "https://thumbnail.image.rakuten.co.jp/@0_mall/shimamuragakki/cabinet/mt01136/mt0113615.jpg?_ex=240x240",
+    hash: "2c030a59db0832a7c1d2c77fb3a49cc3b534b0019664465b622e1677408a457c"
+  },
+  {
+    id: "magewell-pro-capture-dual-hdmi",
+    url: "https://thumbnail.image.rakuten.co.jp/@0_mall/bc-direct-shop/cabinet/parts/magewell/imgrc0184106373.jpg?_ex=240x240",
+    hash: "a7b5c0dfd2eb950363c1670c6b30c8f42ad7441ad98dfc245dbf067b36515df6"
   }
 ];
 

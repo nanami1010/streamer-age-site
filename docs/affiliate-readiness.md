@@ -1,5 +1,18 @@
 # STREAMER AGE アフィリエイト掲載記録と導入前監査
 
+## 2026年12月29日　BCM 104とPro Capture Dual HDMI
+
+デバイス一覧と該当するプロフィールに4リンクを追加する。合計10製品、楽天市場10件、Amazon.co.jp 8件。製品名と使用情報の出典、日付は従来の記録を維持する。
+
+| 配信者 | 製品 | 楽天市場 | Amazon.co.jp |
+| --- | --- | --- | --- |
+| k4sen | [Neumann BCM 104](https://www.neumann.com/ja-jp/products/microphones/bcm-104?variant=008483) | [島村楽器](https://item.rakuten.co.jp/shimamuragakki/mt0113615/) | [B004ZXNN66](https://www.amazon.co.jp/dp/B004ZXNN66) |
+| SHAKA | [Magewell Pro Capture Dual HDMI](https://www.magewell.com/products/pro-capture-dual-hdmi) | [防犯カメラダイレクト](https://item.rakuten.co.jp/bc-direct-shop/pro-capture-dual-hdmi/) | [B01E2N9TK2](https://www.amazon.co.jp/dp/B01E2N9TK2) |
+
+- [k4senの配信機材紹介](https://www.youtube.com/watch?v=bmn1il-BCrk&t=165s)でマイクの外観を確認。メーカー品番008483のニッケル色に限定し、黒色のBCM 104 mt（399007）とBCM 705を除外した。楽天の販売ページのJANは4006087084830。写真に写るアームは付属しない旨を表示する。
+- [SHAKAの公開コマンド](https://nightbot.tv/t/fps_shaka/commands)に基づく登録製品はHDMI 2入力の標準モデル（11080）。4K Plus LTやQuadは除外した。コマンド更新日を本人の使用確認日としては扱わない。楽天の販売ページは確認時にメーカー在庫ありの場合は約2週間後発送、返品不可と記載。返品条件の案内は楽天の販売先に限る。
+- 楽天のリンク作成画面でマイクは1枚目、キャプチャーボードは2枚目の240px画像を選択し、加工せずに利用する。テキストリンクは発行元のURLと属性を保持し、表示文だけを製品名と購入先に合わせた。Amazonはアソシエイトツールバーで発行したフルリンクを用いる。
+
 ## 2026年12月28日　Faker Editionと3.5mm有線イヤホン
 
 デバイス一覧と該当プロフィールに3リンクを追加する。合計8製品、楽天市場8件、Amazon.co.jp 6件。使用記録と確認日は変更しない。

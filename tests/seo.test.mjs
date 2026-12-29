@@ -99,7 +99,14 @@ for (const name of readdirSync(streamerDirectory).filter(name => name.endsWith("
   const description = html.match(/<meta name="description" content="([^"]+)"/)?.[1] ?? "";
   const birthday = formatBirthday(person.birthDate, person.birthMonthDay);
   assert.doesNotMatch(description, /\d+歳/, name);
+  assert.equal(title.includes("使用デバイス"), Boolean(person.devices?.length), name);
   assert.equal(description.includes("使用デバイス"), Boolean(person.devices?.length), name);
+  if (person.devices?.length) {
+    const types = [...new Set(person.devices.map(device => device.type))];
+    assert.ok(description.includes("使用デバイス" + person.devices.length + "件"), name);
+    assert.ok(description.includes(types.slice(0, 3).join("、")), name);
+    assert.ok(description.includes("出典付き"), name);
+  }
   if (person.birthDate) {
     assert.ok(title.includes("年齢・生年月日・同学年"), name);
     assert.ok(description.includes(birthday + "生まれ"), name);
