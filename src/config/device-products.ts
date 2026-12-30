@@ -324,7 +324,65 @@ export const DEVICE_PRODUCTS = Object.freeze([
     "Herman Miller",
     "Embody Chair",
     "needs-review"
-  )
+  ),
+  defineProduct("benq-zowie-xl2566k", "モニター", "BenQ ZOWIE", "XL2566K"),
+  defineProduct("benq-zowie-xl2586x-plus", "モニター", "BenQ ZOWIE", "XL2586X+"),
+  defineProduct("benq-zowie-xl2546k", "モニター", "BenQ ZOWIE", "XL2546K"),
+  defineProduct("asus-rog-pg259qws-ace", "モニター", "ASUS ROG", "Swift OLED PG259QWS Ace"),
+  defineProduct("shure-sm7b", "マイク", "Shure", "SM7B"),
+  defineProduct("hyperx-quadcast-2s", "マイク", "HyperX", "QuadCast 2 S"),
+  defineProduct("blue-baby-bottle-sl", "マイク", "Blue Microphones", "Baby Bottle SL"),
+  defineProduct("telefunken-m81", "マイク", "TELEFUNKEN", "M81"),
+  defineProduct("sony-zv-e10", "カメラ", "Sony", "ZV-E10", "needs-review"),
+  defineProduct("sony-fdr-ax45", "カメラ", "Sony", "FDR-AX45", "needs-review"),
+  defineProduct("yamaha-zg01", "ミキサー", "Yamaha", "ZG01"),
+  defineProduct(
+    "steelseries-arctis-nova-3p-wireless-aqua",
+    "ヘッドセット",
+    "SteelSeries",
+    "Arctis Nova 3P Wireless Aqua"
+  ),
+  defineProduct("sennheiser-ie-600", "イヤホン", "Sennheiser", "IE 600"),
+  defineProduct("sony-inzone-buds", "イヤホン", "Sony", "INZONE Buds", "needs-review"),
+  defineProduct("shure-se846", "イヤホン", "Shure", "SE846", "needs-review"),
+  defineProduct("wooting-80he", "キーボード", "Wooting", "80HE", "needs-review"),
+  defineProduct("wooting-60he-v2", "キーボード", "Wooting", "60HE v2", "needs-review"),
+  defineProduct("aim1-matataki", "キーボード", "AIM1", "瞬（MATATAKI）", "needs-review"),
+  defineProduct(
+    "logicool-pro-x-superlight",
+    "マウス",
+    "Logicool G",
+    "PRO X SUPERLIGHT",
+    "needs-review"
+  ),
+  defineProduct(
+    "logicool-pro-x-superlight-2",
+    "マウス",
+    "Logicool G",
+    "PRO X SUPERLIGHT 2",
+    "needs-review"
+  ),
+  defineProduct("razer-viper-v3-pro", "マウス", "Razer", "Viper V3 Pro", "needs-review"),
+  defineProduct("razer-viper-v4-pro", "マウス", "Razer", "Viper V4 Pro", "needs-review"),
+  defineProduct(
+    "razer-viper-mini-signature-edition",
+    "マウス",
+    "Razer",
+    "Viper Mini Signature Edition",
+    "needs-review"
+  ),
+  defineProduct("razer-deathadder-v2-pro", "マウス", "Razer", "DeathAdder V2 Pro"),
+  defineProduct("razer-viper-v2-pro", "マウス", "Razer", "Viper V2 Pro", "needs-review"),
+  defineProduct("razer-sphex-v3", "マウスパッド", "Razer", "Sphex V3", "needs-review"),
+  defineProduct("leadjoy-saber-plus", "コントローラー", "LeadJoy", "Saber Plus", "needs-review"),
+  defineProduct(
+    "ergohuman-pro-high-ehp-ham",
+    "ゲーミングチェア",
+    "Ergohuman",
+    "PRO HIGH Type EHP-HAM",
+    "needs-review"
+  ),
+  defineProduct("steelcase-gesture", "ゲーミングチェア", "Steelcase", "Gesture", "needs-review")
 ] satisfies readonly DeviceProductDefinition[]);
 
 export type DeviceProductId = (typeof DEVICE_PRODUCTS)[number]["productId"];

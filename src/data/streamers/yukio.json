@@ -52,5 +52,88 @@
     }
   ],
   "lastVerifiedAt": "2026-10-29",
-  "devices": []
+  "devices": [
+    {
+      "productId": "razer-deathadder-v2-pro",
+      "type": "マウス",
+      "manufacturer": "Razer",
+      "productName": "DeathAdder V2 Pro",
+      "sourceUrl": "https://nightbot.tv/t/yukiofps14/commands",
+      "sourceType": "channelCommand",
+      "sourceCommand": "!mouse",
+      "sourceUpdatedAt": "2023-11-20T11:29:44.123Z",
+      "verificationNote": "マウスは2機種が併記され、メインの指定はありません。",
+      "lastVerifiedAt": "2026-12-29"
+    },
+    {
+      "productId": "razer-viper-v2-pro",
+      "type": "マウス",
+      "manufacturer": "Razer",
+      "productName": "Viper V2 Pro",
+      "sourceUrl": "https://nightbot.tv/t/yukiofps14/commands",
+      "sourceType": "channelCommand",
+      "sourceCommand": "!mouse",
+      "sourceUpdatedAt": "2023-11-20T11:29:44.123Z",
+      "verificationNote": "マウスは2機種が併記され、メインの指定はありません。色は不明です。",
+      "lastVerifiedAt": "2026-12-29"
+    },
+    {
+      "productId": "aim1-matataki",
+      "type": "キーボード",
+      "manufacturer": "AIM1",
+      "productName": "瞬（MATATAKI）",
+      "sourceUrl": "https://nightbot.tv/t/yukiofps14/commands",
+      "sourceType": "channelCommand",
+      "sourceCommand": "!keyboard",
+      "sourceUpdatedAt": "2025-01-24T12:48:55.155Z",
+      "verificationNote": "キー配列や仕様は出典に記載されていません。",
+      "lastVerifiedAt": "2026-12-29"
+    },
+    {
+      "productId": "benq-zowie-xl2546k",
+      "type": "モニター",
+      "manufacturer": "BenQ ZOWIE",
+      "productName": "XL2546K",
+      "sourceUrl": "https://nightbot.tv/t/yukiofps14/commands",
+      "sourceType": "channelCommand",
+      "sourceCommand": "!monitor",
+      "sourceUpdatedAt": "2022-02-21T10:44:26.467Z",
+      "lastVerifiedAt": "2026-12-29"
+    },
+    {
+      "productId": "sony-inzone-buds",
+      "type": "イヤホン",
+      "manufacturer": "Sony",
+      "productName": "INZONE Buds",
+      "sourceUrl": "https://nightbot.tv/t/yukiofps14/commands",
+      "sourceType": "channelCommand",
+      "sourceCommand": "!earphone",
+      "sourceUpdatedAt": "2024-08-24T11:08:15.481Z",
+      "verificationNote": "色の記載がないため、Glass Purpleとは区別しています。",
+      "lastVerifiedAt": "2026-12-29"
+    },
+    {
+      "productId": "blue-baby-bottle-sl",
+      "type": "マイク",
+      "manufacturer": "Blue Microphones",
+      "productName": "Baby Bottle SL",
+      "sourceUrl": "https://nightbot.tv/t/yukiofps14/commands",
+      "sourceType": "channelCommand",
+      "sourceCommand": "!mike",
+      "sourceUpdatedAt": "2022-07-12T12:12:43.985Z",
+      "lastVerifiedAt": "2026-12-29"
+    },
+    {
+      "productId": "ergohuman-pro-high-ehp-ham",
+      "type": "ゲーミングチェア",
+      "manufacturer": "Ergohuman",
+      "productName": "PRO HIGH Type EHP-HAM",
+      "sourceUrl": "https://nightbot.tv/t/yukiofps14/commands",
+      "sourceType": "channelCommand",
+      "sourceCommand": "!chair",
+      "sourceUpdatedAt": "2022-03-03T11:25:36.780Z",
+      "verificationNote": "色は出典に記載されていません。",
+      "lastVerifiedAt": "2026-12-29"
+    }
+  ]
 }

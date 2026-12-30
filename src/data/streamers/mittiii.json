@@ -64,5 +64,41 @@
     }
   ],
   "lastVerifiedAt": "2026-11-02",
-  "devices": []
+  "devices": [
+    {
+      "productId": "razer-viper-mini-signature-edition",
+      "type": "マウス",
+      "manufacturer": "Razer",
+      "productName": "Viper Mini Signature Edition",
+      "sourceUrl": "https://nightbot.tv/t/im_mittiii/commands",
+      "sourceType": "channelCommand",
+      "sourceCommand": "!mouse",
+      "sourceUpdatedAt": "2024-05-18T17:10:12.242Z",
+      "verificationNote": "色は出典に記載されていません。",
+      "lastVerifiedAt": "2026-12-29"
+    },
+    {
+      "productId": "razer-sphex-v3",
+      "type": "マウスパッド",
+      "manufacturer": "Razer",
+      "productName": "Sphex V3",
+      "sourceUrl": "https://nightbot.tv/t/im_mittiii/commands",
+      "sourceType": "channelCommand",
+      "sourceCommand": "!mousepad",
+      "sourceUpdatedAt": "2024-01-26T12:10:27.480Z",
+      "verificationNote": "サイズは出典に記載されていません。",
+      "lastVerifiedAt": "2026-12-29"
+    },
+    {
+      "productId": "sennheiser-ie-600",
+      "type": "イヤホン",
+      "manufacturer": "Sennheiser",
+      "productName": "IE 600",
+      "sourceUrl": "https://nightbot.tv/t/im_mittiii/commands",
+      "sourceType": "channelCommand",
+      "sourceCommand": "!earphone",
+      "sourceUpdatedAt": "2024-03-24T16:02:52.130Z",
+      "lastVerifiedAt": "2026-12-29"
+    }
+  ]
 }

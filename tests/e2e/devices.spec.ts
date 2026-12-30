@@ -2,7 +2,7 @@ import { mkdirSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { SITE_CONFIG } from "../../site.config.mjs";
 
-test("使用デバイス一覧に66記録を57製品として表示する", async ({ page }) => {
+test("使用デバイス一覧に105記録を86製品として表示する", async ({ page }) => {
   const response = await page.goto("/devices/");
 
   expect(response?.status()).toBe(200);
@@ -10,8 +10,8 @@ test("使用デバイス一覧に66記録を57製品として表示する", asyn
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "配信者の使用デバイス一覧"
   );
-  await expect(page.locator("[data-device-card]")).toHaveCount(57);
-  await expect(page.locator("[data-device-usage]")).toHaveCount(66);
+  await expect(page.locator("[data-device-card]")).toHaveCount(86);
+  await expect(page.locator("[data-device-usage]")).toHaveCount(105);
   await expect(page.locator("body")).not.toContainText("現在使用中");
 });
 
@@ -197,8 +197,32 @@ test("配信者の読み・製品名・型番を種類と組み合わせて絞�
   await expect(query).toBeFocused();
   await expect(query).toHaveValue("");
   await expect(filter).toHaveValue("");
-  await expect(visible).toHaveCount(57);
+  await expect(visible).toHaveCount(86);
   await expect(page.locator("[data-device-empty]")).toBeHidden();
+});
+
+test("XL2566Kの検索で4人の出典をまとめ、XL2566X+の広告を出さない", async ({ page }) => {
+  await page.goto("/devices/");
+  await page.getByRole("searchbox", { name: "配信者名・製品名・型番" }).fill("XL2566K");
+  const card = page.locator("[data-device-card]:visible");
+  await expect(card).toHaveCount(1);
+  await expect(card).toHaveAttribute("data-device-product-id", "benq-zowie-xl2566k");
+  await expect(card.locator(".purchase-links")).toHaveCount(0);
+  await expect(page.locator(".affiliate-disclosure")).toBeHidden();
+  await expect(card.locator("[data-device-usage]")).toHaveCount(4);
+  for (const [handle, command, date] of [
+    ["gon_vl", "!monitor", "2022-11-21T01:34:49.362Z"],
+    ["mother3rd", "!monitor", "2023-03-18T11:26:13.740Z"],
+    ["clutch_fii", "!devices", "2024-06-30T00:11:42.966Z"],
+    ["tttcheekyttt", "!monitor", "2026-12-01T07:37:25.680Z"]
+  ]) {
+    const usage = card.locator("[data-device-usage]").filter({
+      has: page.locator('a[href="https://nightbot.tv/t/' + handle + '/commands"]')
+    });
+    await expect(usage.locator("[data-device-source-dates] time")).toHaveAttribute("datetime", date);
+    await usage.locator("summary").click();
+    await expect(usage.locator(".device-source-meta code")).toHaveText(command);
+  }
 });
 
 test("プロフィールから機材に直接移動し、初代とM10S IIを区別できる", async ({ page }) => {
@@ -334,15 +358,15 @@ test("既存カテゴリーで絞り込み、全件表示へ戻せる", async ({
   await page.goto("/devices/");
 
   const filter = page.getByLabel("デバイスの種類");
-  await expect(filter.locator("option")).toHaveCount(13);
+  await expect(filter.locator("option")).toHaveCount(14);
 
   await filter.selectOption("モニター");
-  await expect(page.locator("[data-device-card]:visible")).toHaveCount(3);
-  await expect(page.locator("[data-device-count]")).toHaveText("3");
+  await expect(page.locator("[data-device-card]:visible")).toHaveCount(7);
+  await expect(page.locator("[data-device-count]")).toHaveText("7");
 
   await filter.selectOption("");
-  await expect(page.locator("[data-device-card]:visible")).toHaveCount(57);
-  await expect(page.locator("[data-device-count]")).toHaveText("57");
+  await expect(page.locator("[data-device-card]:visible")).toHaveCount(86);
+  await expect(page.locator("[data-device-count]")).toHaveText("86");
 });
 
 test("新規公開コマンド記録の日付と出典を使用者ごとに表示する", async ({ page }) => {

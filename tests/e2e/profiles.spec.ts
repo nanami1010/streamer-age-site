@@ -344,7 +344,7 @@ test.describe("全配信者のプロフィール", () => {
   }
 });
 
-test("デバイス登録済み17人とその他の未登録者の件数が正しい", async () => {
+test("デバイス登録済み26人とその他の未登録者の件数が正しい", async () => {
   const expectedCounts = new Map([
     ["shaka", 10],
     ["k4sen", 7],
@@ -362,7 +362,16 @@ test("デバイス登録済み17人とその他の未登録者の件数が正し
     ["seki-yuta", 1],
     ["rion", 2],
     ["selly", 2],
-    ["mondo", 2]
+    ["mondo", 2],
+    ["gon", 1],
+    ["mother3", 8],
+    ["makiba", 3],
+    ["mittiii", 3],
+    ["tttcheekyttt", 5],
+    ["wokka", 2],
+    ["clutch-fi", 6],
+    ["xnfri", 4],
+    ["yukio", 7]
   ]);
 
   for (const streamer of streamers) {

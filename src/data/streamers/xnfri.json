@@ -54,5 +54,53 @@
     }
   ],
   "lastVerifiedAt": "2026-10-26",
-  "devices": []
+  "devices": [
+    {
+      "productId": "razer-viper-v4-pro",
+      "type": "マウス",
+      "manufacturer": "Razer",
+      "productName": "Viper V4 Pro",
+      "sourceUrl": "https://nightbot.tv/t/xnfri/commands",
+      "sourceType": "channelCommand",
+      "sourceCommand": "!mouse",
+      "sourceUpdatedAt": "2026-10-10T16:17:29.497Z",
+      "verificationNote": "色や限定モデルの指定はありません。",
+      "lastVerifiedAt": "2026-12-29"
+    },
+    {
+      "productId": "wooting-60he-v2",
+      "type": "キーボード",
+      "manufacturer": "Wooting",
+      "productName": "60HE v2",
+      "sourceUrl": "https://nightbot.tv/t/xnfri/commands",
+      "sourceType": "channelCommand",
+      "sourceCommand": "!keyboard",
+      "sourceUpdatedAt": "2026-08-06T07:27:24.142Z",
+      "verificationNote": "キー配列や仕様は出典に記載されていません。",
+      "lastVerifiedAt": "2026-12-29"
+    },
+    {
+      "productId": "shure-se846",
+      "type": "イヤホン",
+      "manufacturer": "Shure",
+      "productName": "SE846",
+      "sourceUrl": "https://nightbot.tv/t/xnfri/commands",
+      "sourceType": "channelCommand",
+      "sourceCommand": "!earphone",
+      "sourceUpdatedAt": "2023-02-23T10:06:14.450Z",
+      "verificationNote": "世代や色が不明のため、SE846 Clearとは区別しています。",
+      "lastVerifiedAt": "2026-12-29"
+    },
+    {
+      "productId": "hyperx-quadcast-2s",
+      "type": "マイク",
+      "manufacturer": "HyperX",
+      "productName": "QuadCast 2 S",
+      "sourceUrl": "https://nightbot.tv/t/xnfri/commands",
+      "sourceType": "channelCommand",
+      "sourceCommand": "!mic",
+      "sourceUpdatedAt": "2026-06-24T15:50:50.982Z",
+      "lastVerifiedAt": "2026-12-29"
+    }
+  ]
 }

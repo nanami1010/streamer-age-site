@@ -56,5 +56,75 @@
     }
   ],
   "lastVerifiedAt": "2026-11-02",
-  "devices": []
+  "devices": [
+    {
+      "productId": "logicool-pro-x-superlight",
+      "type": "マウス",
+      "manufacturer": "Logicool G",
+      "productName": "PRO X SUPERLIGHT",
+      "sourceUrl": "https://nightbot.tv/t/clutch_fii/commands",
+      "sourceType": "channelCommand",
+      "sourceCommand": "!devices",
+      "sourceUpdatedAt": "2024-06-30T00:11:42.966Z",
+      "verificationNote": "色は出典に記載されていません。",
+      "lastVerifiedAt": "2026-12-29"
+    },
+    {
+      "productId": "benq-zowie-xl2566k",
+      "type": "モニター",
+      "manufacturer": "BenQ ZOWIE",
+      "productName": "XL2566K",
+      "sourceUrl": "https://nightbot.tv/t/clutch_fii/commands",
+      "sourceType": "channelCommand",
+      "sourceCommand": "!devices",
+      "sourceUpdatedAt": "2024-06-30T00:11:42.966Z",
+      "lastVerifiedAt": "2026-12-29"
+    },
+    {
+      "productId": "sony-inzone-buds",
+      "type": "イヤホン",
+      "manufacturer": "Sony",
+      "productName": "INZONE Buds",
+      "sourceUrl": "https://nightbot.tv/t/clutch_fii/commands",
+      "sourceType": "channelCommand",
+      "sourceCommand": "!devices",
+      "sourceUpdatedAt": "2024-06-30T00:11:42.966Z",
+      "verificationNote": "色の記載がないため、Glass Purpleとは区別しています。",
+      "lastVerifiedAt": "2026-12-29"
+    },
+    {
+      "productId": "telefunken-m81",
+      "type": "マイク",
+      "manufacturer": "TELEFUNKEN",
+      "productName": "M81",
+      "sourceUrl": "https://nightbot.tv/t/clutch_fii/commands",
+      "sourceType": "channelCommand",
+      "sourceCommand": "!devices",
+      "sourceUpdatedAt": "2024-06-30T00:11:42.966Z",
+      "lastVerifiedAt": "2026-12-29"
+    },
+    {
+      "productId": "yamaha-zg01",
+      "type": "ミキサー",
+      "manufacturer": "Yamaha",
+      "productName": "ZG01",
+      "sourceUrl": "https://nightbot.tv/t/clutch_fii/commands",
+      "sourceType": "channelCommand",
+      "sourceCommand": "!devices",
+      "sourceUpdatedAt": "2024-06-30T00:11:42.966Z",
+      "lastVerifiedAt": "2026-12-29"
+    },
+    {
+      "productId": "sony-zv-e10",
+      "type": "カメラ",
+      "manufacturer": "Sony",
+      "productName": "ZV-E10",
+      "sourceUrl": "https://nightbot.tv/t/clutch_fii/commands",
+      "sourceType": "channelCommand",
+      "sourceCommand": "!devices",
+      "sourceUpdatedAt": "2024-06-30T00:11:42.966Z",
+      "verificationNote": "色やレンズ構成は出典に記載されていません。",
+      "lastVerifiedAt": "2026-12-29"
+    }
+  ]
 }

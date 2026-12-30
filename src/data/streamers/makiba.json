@@ -28,5 +28,41 @@
     { "field": "socialLinks", "url": "https://crazyraccoon.jp/member/makiba/" }
   ],
   "lastVerifiedAt": "2026-11-08",
-  "devices": []
+  "devices": [
+    {
+      "productId": "razer-viper-v3-pro",
+      "type": "マウス",
+      "manufacturer": "Razer",
+      "productName": "Viper V3 Pro",
+      "sourceUrl": "https://nightbot.tv/t/makiba7/commands",
+      "sourceType": "channelCommand",
+      "sourceCommand": "!mouse",
+      "sourceUpdatedAt": "2026-01-25T07:52:15.668Z",
+      "verificationNote": "色や限定モデルの指定はありません。",
+      "lastVerifiedAt": "2026-12-29"
+    },
+    {
+      "productId": "wooting-80he",
+      "type": "キーボード",
+      "manufacturer": "Wooting",
+      "productName": "80HE",
+      "sourceUrl": "https://nightbot.tv/t/makiba7/commands",
+      "sourceType": "channelCommand",
+      "sourceCommand": "!keyboard",
+      "sourceUpdatedAt": "2025-01-09T02:19:12.691Z",
+      "verificationNote": "キー配列や仕様は出典に記載されていません。",
+      "lastVerifiedAt": "2026-12-29"
+    },
+    {
+      "productId": "benq-zowie-xl2586x-plus",
+      "type": "モニター",
+      "manufacturer": "BenQ ZOWIE",
+      "productName": "XL2586X+",
+      "sourceUrl": "https://nightbot.tv/t/makiba7/commands",
+      "sourceType": "channelCommand",
+      "sourceCommand": "!monitor",
+      "sourceUpdatedAt": "2026-01-25T07:51:56.464Z",
+      "lastVerifiedAt": "2026-12-29"
+    }
+  ]
 }

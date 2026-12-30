@@ -28,5 +28,30 @@
     { "field": "socialLinks", "url": "https://crazyraccoon.jp/member/wokka/" }
   ],
   "lastVerifiedAt": "2026-11-08",
-  "devices": []
+  "devices": [
+    {
+      "productId": "wooting-80he",
+      "type": "キーボード",
+      "manufacturer": "Wooting",
+      "productName": "80HE",
+      "sourceUrl": "https://nightbot.tv/t/cr_wokka/commands",
+      "sourceType": "channelCommand",
+      "sourceCommand": "!keyboard",
+      "sourceUpdatedAt": "2026-10-20T06:18:24.325Z",
+      "verificationNote": "キー配列や仕様は出典に記載されていません。",
+      "lastVerifiedAt": "2026-12-29"
+    },
+    {
+      "productId": "sony-inzone-buds",
+      "type": "イヤホン",
+      "manufacturer": "Sony",
+      "productName": "INZONE Buds",
+      "sourceUrl": "https://nightbot.tv/t/cr_wokka/commands",
+      "sourceType": "channelCommand",
+      "sourceCommand": "!earphone",
+      "sourceUpdatedAt": "2024-09-06T08:33:35.303Z",
+      "verificationNote": "色の記載がないため、Glass Purpleとは区別しています。",
+      "lastVerifiedAt": "2026-12-29"
+    }
+  ]
 }

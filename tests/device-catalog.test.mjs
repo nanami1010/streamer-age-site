@@ -40,25 +40,25 @@ const streamers = readdirSync(new URL("../src/data/streamers/", import.meta.url)
     )
   );
 
-test("66件の掲載記録を57製品にまとめる", () => {
+test("105件の掲載記録を86製品にまとめる", () => {
   const catalog = createDeviceCatalog(streamers);
 
-  assert.equal(catalog.length, 57);
+  assert.equal(catalog.length, 86);
   assert.equal(
     catalog.reduce((total, device) => total + device.usages.length, 0),
-    66
+    105
   );
 });
 
-test("57製品のproductIdと製品情報が一意である", () => {
-  assert.equal(DEVICE_PRODUCTS.length, 57);
+test("86製品のproductIdと製品情報が一意である", () => {
+  assert.equal(DEVICE_PRODUCTS.length, 86);
   assert.equal(
     new Set(DEVICE_PRODUCTS.map((product) => product.productId)).size,
-    57
+    86
   );
   assert.equal(
     new Set(DEVICE_PRODUCTS.map(createDeviceIdentityKey)).size,
-    57
+    86
   );
 });
 
@@ -90,12 +90,12 @@ test("登録した型番とJANを照合し、楽天の店舗固有の商品番�
   assert.equal(getDeviceProduct("sony-inzone-m10s-sdm-27q10s")?.commerceIdentifiers, undefined);
 });
 
-test("66件すべてが製品台帳のproductIdと正しく紐づく", () => {
+test("105件すべてが製品台帳のproductIdと正しく紐づく", () => {
   const devices = streamers.flatMap((streamer) => streamer.devices ?? []);
 
-  assert.equal(devices.length, 66);
+  assert.equal(devices.length, 105);
   assert.equal(devices.every(deviceMatchesProductDefinition), true);
-  assert.equal(new Set(devices.map((device) => device.productId)).size, 57);
+  assert.equal(new Set(devices.map((device) => device.productId)).size, 86);
 });
 
 test("同一型番だけをまとめ、異なる世代を分離する", () => {
@@ -119,6 +119,27 @@ test("同一型番だけをまとめ、異なる世代を分離する", () => {
   assert.notEqual(m10s?.productId, m10sSecondGeneration?.productId);
   assert.equal(m10sSecondGeneration?.usages.length, 1);
   assert.equal(m10sSecondGeneration?.usages[0].streamerName, "k4sen");
+});
+
+test("型番や色・エディションの違う製品の購入リンクを流用しない", () => {
+  const catalog = createDeviceCatalog(streamers);
+  for (const [id, other] of [
+    ["benq-zowie-xl2566k", "benq-zowie-xl2566x-plus"],
+    ["shure-sm7b", "shure-sm7db"],
+    ["sony-inzone-buds", "sony-inzone-buds-wf-g700n"],
+    ["razer-viper-v3-pro", "razer-viper-v3-pro-faker-edition"],
+    ["shure-se846", "shure-se846-clear"],
+    ["logicool-pro-x-superlight-2", "logicool-pro-x-superlight-2-white"]
+  ]) {
+    const item = catalog.find((device) => device.productId === id);
+    assert.equal(item?.affiliateLinks, null, id);
+    assert.ok(catalog.some((device) => device.productId === other), other);
+  }
+  const buds = catalog.find((device) => device.productId === "sony-inzone-buds");
+  assert.equal(buds.identityStatus, "needs-review");
+  assert.deepEqual(buds.usages.map((usage) => usage.streamerSlug).sort(), [
+    "clutch-fi", "wokka", "yukio"
+  ]);
 });
 
 test("QuietComfort 20の接続先別バリエーションを誤統合しない", () => {
@@ -172,13 +193,13 @@ test("配信者ごとの使用確認日・検証日・出典を保持する", ()
   );
 });
 
-test("Nightbot由来54件はコマンド更新日時と使用確認日を分離する", () => {
+test("Nightbot由来93件はコマンド更新日時と使用確認日を分離する", () => {
   const catalog = createDeviceCatalog(streamers);
   const channelCommandUsages = catalog.flatMap((device) =>
     device.usages.filter((usage) => usage.sourceType === "channelCommand")
   );
 
-  assert.equal(channelCommandUsages.length, 54);
+  assert.equal(channelCommandUsages.length, 93);
   assert.equal(
     channelCommandUsages.every((usage) => usage.sourceUpdatedAt !== undefined),
     true

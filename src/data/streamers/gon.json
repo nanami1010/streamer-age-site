@@ -50,5 +50,17 @@
     }
   ],
   "lastVerifiedAt": "2026-10-28",
-  "devices": []
+  "devices": [
+    {
+      "productId": "benq-zowie-xl2566k",
+      "type": "モニター",
+      "manufacturer": "BenQ ZOWIE",
+      "productName": "XL2566K",
+      "sourceUrl": "https://nightbot.tv/t/gon_vl/commands",
+      "sourceType": "channelCommand",
+      "sourceCommand": "!monitor",
+      "sourceUpdatedAt": "2022-11-21T01:34:49.362Z",
+      "lastVerifiedAt": "2026-12-29"
+    }
+  ]
 }

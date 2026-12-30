@@ -54,5 +54,66 @@
     }
   ],
   "lastVerifiedAt": "2026-11-08",
-  "devices": []
+  "devices": [
+    {
+      "productId": "razer-viper-v4-pro",
+      "type": "マウス",
+      "manufacturer": "Razer",
+      "productName": "Viper V4 Pro",
+      "sourceUrl": "https://nightbot.tv/t/tttcheekyttt/commands",
+      "sourceType": "channelCommand",
+      "sourceCommand": "!mouse",
+      "sourceUpdatedAt": "2026-11-08T09:15:36.121Z",
+      "verificationNote": "色や限定モデルの指定はありません。",
+      "lastVerifiedAt": "2026-12-29"
+    },
+    {
+      "productId": "wooting-60he-v2",
+      "type": "キーボード",
+      "manufacturer": "Wooting",
+      "productName": "60HE v2",
+      "sourceUrl": "https://nightbot.tv/t/tttcheekyttt/commands",
+      "sourceType": "channelCommand",
+      "sourceCommand": "!keyboard",
+      "sourceUpdatedAt": "2026-11-08T09:15:52.833Z",
+      "verificationNote": "キー配列や仕様は出典に記載されていません。",
+      "lastVerifiedAt": "2026-12-29"
+    },
+    {
+      "productId": "leadjoy-saber-plus",
+      "type": "コントローラー",
+      "manufacturer": "LeadJoy",
+      "productName": "Saber Plus",
+      "sourceUrl": "https://nightbot.tv/t/tttcheekyttt/commands",
+      "sourceType": "channelCommand",
+      "sourceCommand": "!controller",
+      "sourceUpdatedAt": "2026-06-27T10:25:18.353Z",
+      "verificationNote": "接続方式や色は出典に記載されていません。",
+      "lastVerifiedAt": "2026-12-29"
+    },
+    {
+      "productId": "asus-rog-pg259qws-ace",
+      "type": "モニター",
+      "manufacturer": "ASUS ROG",
+      "productName": "Swift OLED PG259QWS Ace",
+      "sourceUrl": "https://nightbot.tv/t/tttcheekyttt/commands",
+      "sourceType": "channelCommand",
+      "sourceCommand": "!monitor",
+      "sourceUpdatedAt": "2026-12-01T07:37:25.680Z",
+      "verificationNote": "モニターは2機種が併記され、メインの指定はありません。",
+      "lastVerifiedAt": "2026-12-29"
+    },
+    {
+      "productId": "benq-zowie-xl2566k",
+      "type": "モニター",
+      "manufacturer": "BenQ ZOWIE",
+      "productName": "XL2566K",
+      "sourceUrl": "https://nightbot.tv/t/tttcheekyttt/commands",
+      "sourceType": "channelCommand",
+      "sourceCommand": "!monitor",
+      "sourceUpdatedAt": "2026-12-01T07:37:25.680Z",
+      "verificationNote": "モニターは2機種が併記され、メインの指定はありません。",
+      "lastVerifiedAt": "2026-12-29"
+    }
+  ]
 }
