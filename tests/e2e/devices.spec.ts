@@ -201,14 +201,16 @@ test("配信者の読み・製品名・型番を種類と組み合わせて絞�
   await expect(page.locator("[data-device-empty]")).toBeHidden();
 });
 
-test("XL2566Kの検索で4人の出典をまとめ、XL2566X+の広告を出さない", async ({ page }) => {
+test("XL2566Kの検索で4人の出典と専用のAmazonリンクだけを表示する", async ({ page }) => {
   await page.goto("/devices/");
   await page.getByRole("searchbox", { name: "配信者名・製品名・型番" }).fill("XL2566K");
   const card = page.locator("[data-device-card]:visible");
   await expect(card).toHaveCount(1);
   await expect(card).toHaveAttribute("data-device-product-id", "benq-zowie-xl2566k");
-  await expect(card.locator(".purchase-links")).toHaveCount(0);
-  await expect(page.locator(".affiliate-disclosure")).toBeHidden();
+  await expect(card.locator("[data-amazon] .sample")).toHaveText("XL2566KをAmazonで見る");
+  await expect(card.locator("[data-rakuten], .device-thumbnail")).toHaveCount(0);
+  await expect(card.locator(".product-note")).toContainText("新品・中古の区分と保証条件");
+  await expect(page.locator("[data-amazon-disclosure]")).toBeVisible();
   await expect(card.locator("[data-device-usage]")).toHaveCount(4);
   for (const [handle, command, date] of [
     ["gon_vl", "!monitor", "2022-11-21T01:34:49.362Z"],
@@ -246,7 +248,7 @@ test("購入先と広告開示が対象製品の絞り込みに追従する", as
   const notice = page.locator(".affiliate-disclosure");
   const visible = page.locator("[data-device-card]:visible");
   for (const [type, rakuten, amazon] of [
-    ["キーボード", 0, 0], ["イヤホン", 2, 1], ["マウス", 2, 1], ["マイク", 3, 3], ["キャプチャーボード", 1, 1], ["モニター", 2, 2], ["", 10, 8]
+    ["キーボード", 0, 0], ["イヤホン", 2, 1], ["マウス", 2, 1], ["マイク", 3, 3], ["キャプチャーボード", 1, 1], ["モニター", 2, 3], ["", 10, 9]
   ] as const) {
     await page.locator("[data-device-filter]").selectOption(type);
     await expect(visible.locator("[data-rakuten]")).toHaveCount(rakuten);
@@ -255,8 +257,8 @@ test("購入先と広告開示が対象製品の絞り込みに追従する", as
     await expect(notice).toBeVisible({ visible: rakuten + amazon > 0 });
     await expect(notice.locator("[data-amazon-disclosure]")).toBeVisible({ visible: amazon > 0 });
   }
-  await expect(visible.locator(".purchase-links .pr")).toHaveText(Array(18).fill("PR"));
-  await expect(visible.locator('.sample[aria-disabled="true"]')).toHaveCount(18);
+  await expect(visible.locator(".purchase-links .pr")).toHaveText(Array(19).fill("PR"));
+  await expect(visible.locator('.sample[aria-disabled="true"]')).toHaveCount(19);
   await expect(page.locator("a[rel~=sponsored]")).toHaveCount(0);
 });
 

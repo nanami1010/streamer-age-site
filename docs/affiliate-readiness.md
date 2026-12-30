@@ -1,5 +1,13 @@
 # STREAMER AGE アフィリエイト掲載記録と導入前監査
 
+## 2026年12月30日　BenQ ZOWIE XL2566K
+
+[メーカー公式](https://zowie.benq.com/ja-jp/monitor/xl2566k.html)で24.5インチ・TN・360Hzと生産終了を確認。[Amazon.co.jpの単品](https://www.amazon.co.jp/dp/B0BJKGR3LQ)で新品の出品と型番を確認し、アソシエイトツールバーで完全なリンクを取得した。出品状況は変わるため、新品・中古の区分と保証条件の確認を促す。価格や在庫は掲載しない。
+
+- 対象はデバイス一覧、Clutch_Fi、GON、まざー3、tttcheekytttの計5ページ。出典と日付は変更しない。
+- [楽天のメーカー直販店](https://item.rakuten.co.jp/benq-directshop/monitor-xl2566k/)は確認時に売り切れ。楽天リンクと商品写真は見送る。XL2566X+のリンク・画像は転用しない。
+- 反映後は11製品で楽天10件、Amazon 9件。掲載場所は13ページ、延べ43か所。
+
 ## 2026年12月29日　BCM 104とPro Capture Dual HDMI
 
 デバイス一覧と該当するプロフィールに4リンクを追加する。合計10製品、楽天市場10件、Amazon.co.jp 8件。製品名と使用情報の出典、日付は従来の記録を維持する。

@@ -277,13 +277,14 @@ test.describe("全配信者のプロフィール", () => {
 
           await expect(card).not.toContainText("現在使用中");
           await expect(card.locator("a[rel~=sponsored]")).toHaveCount(0);
-          const hasAmazon = [
+          const amazonOnly = device.productId === "benq-zowie-xl2566k";
+          const hasAmazon = amazonOnly || [
             "magewell-pro-capture-dual-hdmi", "neumann-bcm-104",
             "apple-earpods-3-5mm",
             "audio-technica-at2035", "shure-sm7db", "benq-zowie-xl2566x-plus", "logicool-pro-x2-superstrike",
             "sony-inzone-m10s-ii-sdm-27q102"
           ].includes(device.productId);
-          const promoted = hasAmazon || ["sony-inzone-buds-wf-g700n", "razer-viper-v3-pro-faker-edition"].includes(device.productId);
+          const hasRakuten = (hasAmazon && !amazonOnly) || ["sony-inzone-buds-wf-g700n", "razer-viper-v3-pro-faker-edition"].includes(device.productId);
           await expect(card.locator("[data-amazon]")).toHaveCount(hasAmazon ? 1 : 0);
           const label = device.productId === "sony-inzone-buds-wf-g700n" ? "INZONE Buds Glass Purple"
             : device.productId === "sony-inzone-m10s-ii-sdm-27q102" ? "INZONE M10S II"
@@ -291,9 +292,13 @@ test.describe("全配信者のプロフィール", () => {
           if (hasAmazon) {
             await expect(card.locator("[data-amazon] .sample")).toHaveText(label + "をAmazonで見る");
           }
-          await expect(card.locator("img")).toHaveCount(promoted ? 1 : 0);
-          await expect(card.locator("[data-rakuten]")).toHaveCount(promoted ? 1 : 0);
-          if (promoted) {
+          await expect(card.locator("img")).toHaveCount(hasRakuten ? 1 : 0);
+          await expect(card.locator("[data-rakuten]")).toHaveCount(hasRakuten ? 1 : 0);
+          if (amazonOnly) {
+            await expect(card.locator(".product-note")).toContainText("新品・中古の区分と保証条件");
+            await expect(page.locator(".affiliate-disclosure")).toContainText("Amazonのアソシエイト");
+          }
+          if (hasRakuten) {
             const photo = card.locator(".device-heading img.device-thumbnail");
             await expect(photo).toHaveAttribute("src", new RegExp(device.productId));
             await expect(photo).toHaveAttribute("alt", "");

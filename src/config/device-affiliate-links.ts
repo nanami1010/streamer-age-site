@@ -46,6 +46,12 @@ export const DEVICE_AFFILIATE_LINKS: DeviceAffiliateLinksByProduct = Object.free
     },
     rakuten: '<a href="https://hb.afl.rakuten.co.jp/ichiba/5b6dd5f5.b08f4679.5b6dd5f6.8b90282d/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fmikidj%2F4961310104733%2F&link_type=text&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJ0ZXh0Iiwic2l6ZSI6IjI0MHgyNDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MSwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9" target="_blank" rel="nofollow sponsored noopener" style="word-wrap:break-word;">AT2035を楽天市場で見る</a>'
   },
+  "benq-zowie-xl2566k": {
+    amazon: {
+      url: "https://www.amazon.co.jp/dp/B0BJKGR3LQ?&linkCode=ll2&tag=streamerage-22&linkId=334bdc17224d802d4135ced136dc648b&ref_=as_li_ss_tl",
+      issuedBy: "associates-toolbar"
+    }
+  },
   "benq-zowie-xl2566x-plus": {
     amazon: {
       url: "https://www.amazon.co.jp/dp/B0DJQG25DW?th=1&linkCode=ll2&tag=streamerage-22&linkId=1c9048feaf8ebf041164f18cfa016b30&ref_=as_li_ss_tl",
@@ -151,6 +157,10 @@ const rakutenShops: Partial<Record<DeviceProductId, string>> = {
   "sony-inzone-buds-wf-g700n": "akindo",
   "sony-inzone-m10s-ii-sdm-27q102": "tanaka-denki",
   "shure-sm7db": "r-kojima"
+};
+
+export const amazonNotes: Readonly<Partial<Record<DeviceProductId, string>>> = {
+  "benq-zowie-xl2566k": "生産終了モデルです。購入前に新品・中古の区分と保証条件をご確認ください。"
 };
 
 const rakutenNotes: Partial<Record<DeviceProductId, string>> = {

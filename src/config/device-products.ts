@@ -325,7 +325,10 @@ export const DEVICE_PRODUCTS = Object.freeze([
     "Embody Chair",
     "needs-review"
   ),
-  defineProduct("benq-zowie-xl2566k", "モニター", "BenQ ZOWIE", "XL2566K"),
+  defineProduct("benq-zowie-xl2566k", "モニター", "BenQ ZOWIE", "XL2566K", "confirmed", {
+    modelNumber: "XL2566K",
+    asin: "B0BJKGR3LQ"
+  }),
   defineProduct("benq-zowie-xl2586x-plus", "モニター", "BenQ ZOWIE", "XL2586X+"),
   defineProduct("benq-zowie-xl2546k", "モニター", "BenQ ZOWIE", "XL2546K"),
   defineProduct("asus-rog-pg259qws-ace", "モニター", "ASUS ROG", "Swift OLED PG259QWS Ace"),

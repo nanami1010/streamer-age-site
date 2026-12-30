@@ -1,18 +1,19 @@
 ---
-import { getDeviceLabel } from "../config/device-products";
-import type { ResolvedDeviceAffiliateLinks } from "../config/device-affiliate-links";
+import { getDeviceLabel, isDeviceProductId } from "../config/device-products";
+import { amazonNotes, type ResolvedDeviceAffiliateLinks } from "../config/device-affiliate-links";
 
 type Props =
   | { store: "rakuten"; link: NonNullable<ResolvedDeviceAffiliateLinks["rakuten"]> }
   | { store: "amazon"; link: string; productId: string; productName: string };
 
 const props = Astro.props;
+const note = props.store === "rakuten"
+  ? props.link.note
+  : isDeviceProductId(props.productId) ? amazonNotes[props.productId] : undefined;
 const label = props.store === "rakuten" ? props.link.label : getDeviceLabel(props.productId, props.productName).name + "をAmazonで見る";
 ---
 
-{props.store === "rakuten" && props.link.note && (
-  <small class="product-note">{props.link.note}</small>
-)}
+{note && <small class="product-note">{note}</small>}
 <div
   class:list={["product-link", props.store]}
   data-rakuten={props.store === "rakuten" || undefined}
