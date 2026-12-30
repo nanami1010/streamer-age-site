@@ -281,7 +281,7 @@ test.describe("全配信者のプロフィール", () => {
           const hasAmazon = amazonOnly || [
             "magewell-pro-capture-dual-hdmi", "neumann-bcm-104",
             "apple-earpods-3-5mm",
-            "audio-technica-at2035", "shure-sm7db", "benq-zowie-xl2566x-plus", "logicool-pro-x2-superstrike",
+            "audio-technica-at2035", "shure-sm7b", "shure-sm7db", "benq-zowie-xl2566x-plus", "logicool-pro-x2-superstrike",
             "sony-inzone-m10s-ii-sdm-27q102"
           ].includes(device.productId);
           const hasRakuten = (hasAmazon && !amazonOnly) || ["sony-inzone-buds-wf-g700n", "razer-viper-v3-pro-faker-edition"].includes(device.productId);

@@ -332,7 +332,11 @@ export const DEVICE_PRODUCTS = Object.freeze([
   defineProduct("benq-zowie-xl2586x-plus", "モニター", "BenQ ZOWIE", "XL2586X+"),
   defineProduct("benq-zowie-xl2546k", "モニター", "BenQ ZOWIE", "XL2546K"),
   defineProduct("asus-rog-pg259qws-ace", "モニター", "ASUS ROG", "Swift OLED PG259QWS Ace"),
-  defineProduct("shure-sm7b", "マイク", "Shure", "SM7B"),
+  defineProduct("shure-sm7b", "マイク", "Shure", "SM7B", "confirmed", {
+    modelNumber: "SM7B",
+    asin: "B0002E4Z8M",
+    rakutenProductCode: "r42406088879"
+  }),
   defineProduct("hyperx-quadcast-2s", "マイク", "HyperX", "QuadCast 2 S"),
   defineProduct("blue-baby-bottle-sl", "マイク", "Blue Microphones", "Baby Bottle SL"),
   defineProduct("telefunken-m81", "マイク", "TELEFUNKEN", "M81"),

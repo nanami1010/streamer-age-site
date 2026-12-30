@@ -11,6 +11,11 @@ export const photos = [
     hash: "e431a1b758e43dede21c9db7ca555710ca6c336ef5007da170ad63bd7f042eb0"
   },
   {
+    id: "shure-sm7b",
+    url: "https://thumbnail.image.rakuten.co.jp/@0_mall/shure-store/cabinet/wb79/42406088879.jpg?_ex=240x240",
+    hash: "0b2784cee62116d2036420f795031fe243a74fcea4ab8093e8a0d159672c0f40"
+  },
+  {
     id: "shure-sm7db",
     url: "https://image.rakuten.co.jp/r-kojima/cabinet/n0000000911/0042406756860_3.jpg?_ex=240x240",
     hash: "d01501d03c18155c58813824b16d4d52acfb9c34e1429b557d2325a9f81386ed"

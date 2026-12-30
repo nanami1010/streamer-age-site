@@ -1,5 +1,13 @@
 # STREAMER AGE アフィリエイト掲載記録と導入前監査
 
+## 2026年12月31日　Shure SM7B
+
+[まざー3の公開コマンド](https://nightbot.tv/t/mother3rd/commands)の `!mic` に掲載された[SM7B](https://www.shure.com/ja-JP/products/microphones/sm7b)を対象とする。更新日は2022年11月17日。現在の使用や本人の推薦を示すものではない。
+
+- [楽天市場のShure公式ストア](https://item.rakuten.co.jp/shure-store/r42406088879/)の商品番号は `r42406088879`。テキストは商品名と購入先を表示し、発行URLと属性を維持した。リンク作成画面の白背景の2枚目を240pxで選び、加工せず使用する。
+- [Amazon.co.jp](https://www.amazon.co.jp/dp/B0002E4Z8M)は国内正規品の単品。ツールバーで取得した完全なリンクを使用し、SM7dBや周辺機器とのセットは除外した。
+- 掲載先はデバイス一覧とまざー3のプロフィール。反映後の対象は12製品、楽天11件、Amazon 10件。13ページに延べ47か所。
+
 ## 2026年12月30日　BenQ ZOWIE XL2566K
 
 [メーカー公式](https://zowie.benq.com/ja-jp/monitor/xl2566k.html)で24.5インチ・TN・360Hzと生産終了を確認。[Amazon.co.jpの単品](https://www.amazon.co.jp/dp/B0BJKGR3LQ)で新品の出品と型番を確認し、アソシエイトツールバーで完全なリンクを取得した。出品状況は変わるため、新品・中古の区分と保証条件の確認を促す。価格や在庫は掲載しない。

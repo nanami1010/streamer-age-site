@@ -73,6 +73,7 @@ test("JANは8桁・13桁のチェックデジットを確認し、先頭ゼロ�
 test("登録した型番とJANを照合し、楽天の店舗固有の商品番号も検証する", () => {
   for (const [id, model, jan, code] of [
     ["audio-technica-at2035", "AT2035", "4961310104733"],
+    ["shure-sm7b", "SM7B", undefined, "r42406088879"],
     ["shure-sm7db", "SM7DB", "0042406756860"],
     ["benq-zowie-xl2566k", "XL2566K"],
     ["sony-inzone-e9", "IER-G900"],
@@ -125,7 +126,6 @@ test("同一型番だけをまとめ、異なる世代を分離する", () => {
 test("型番や色・エディションの違う製品の購入リンクを流用しない", () => {
   const catalog = createDeviceCatalog(streamers);
   for (const [id, other] of [
-    ["shure-sm7b", "shure-sm7db"],
     ["sony-inzone-buds", "sony-inzone-buds-wf-g700n"],
     ["razer-viper-v3-pro", "razer-viper-v3-pro-faker-edition"],
     ["shure-se846", "shure-se846-clear"],
@@ -477,12 +477,26 @@ test("XL2566Kには専用のAmazonリンクだけを付け、XL2566X+との入�
   assert.throws(() => getDeviceAffiliateLinks(id, { [id]: { rakuten: other.rakuten } }), /楽天/);
 });
 
-test("Amazonは対象9製品の単品ASINに限定し、広告開示と登録を揃える", () => {
-  const ids = ["apple-earpods-3-5mm", "audio-technica-at2035", "benq-zowie-xl2566k", "benq-zowie-xl2566x-plus", "logicool-pro-x2-superstrike", "magewell-pro-capture-dual-hdmi", "neumann-bcm-104", "shure-sm7db", "sony-inzone-m10s-ii-sdm-27q102"];
+test("SM7BとSM7dBの掲載者、楽天店舗、Amazon単品を取り違えない", () => {
+  const catalog = createDeviceCatalog(streamers);
+  for (const [id, slug, other] of [
+    ["shure-sm7b", "mother3", "shure-sm7db"],
+    ["shure-sm7db", "vodka", "shure-sm7b"]
+  ]) {
+    const mic = catalog.find((item) => item.productId === id);
+    assert.deepEqual(mic.usages.map((usage) => usage.streamerSlug), [slug]);
+    const wrong = DEVICE_AFFILIATE_LINKS[other];
+    assert.throws(() => getDeviceAffiliateLinks(id, { [id]: { amazon: wrong.amazon } }), /ASIN/);
+    assert.throws(() => getDeviceAffiliateLinks(id, { [id]: { rakuten: wrong.rakuten } }), /楽天/);
+  }
+});
+
+test("Amazonは対象10製品の単品ASINに限定し、広告開示と登録を揃える", () => {
+  const ids = ["apple-earpods-3-5mm", "audio-technica-at2035", "benq-zowie-xl2566k", "benq-zowie-xl2566x-plus", "logicool-pro-x2-superstrike", "magewell-pro-capture-dual-hdmi", "neumann-bcm-104", "shure-sm7b", "shure-sm7db", "sony-inzone-m10s-ii-sdm-27q102"];
   assert.deepEqual(Object.keys(DEVICE_AFFILIATE_LINKS).filter(id => DEVICE_AFFILIATE_LINKS[id].amazon).sort(), ids);
   assert.equal(amazonDisclosure, "Amazonのアソシエイトとして、STREAMER AGEは適格販売により収入を得ています。");
   for (const [index, id] of ids.entries()) {
-    const asin = ["B0D7GV4H51", "B092HZTM47", "B0BJKGR3LQ", "B0DJQG25DW", "B0GGWQ7HZ2", "B01E2N9TK2", "B004ZXNN66", "B0CCSVYWMH", "B0GW82217C"][index];
+    const asin = ["B0D7GV4H51", "B092HZTM47", "B0BJKGR3LQ", "B0DJQG25DW", "B0GGWQ7HZ2", "B01E2N9TK2", "B004ZXNN66", "B0002E4Z8M", "B0CCSVYWMH", "B0GW82217C"][index];
     const issued = new URL(getDeviceAffiliateLinks(id).amazon);
     assert.equal(issued.origin, "https://www.amazon.co.jp");
     assert.equal(issued.pathname, "/dp/" + asin);
@@ -517,7 +531,7 @@ test("楽天は確認した製品、店舗、商品番号と発行形式の組�
   const id = "audio-technica-at2035";
   const html = DEVICE_AFFILIATE_LINKS[id].rakuten;
   const other = DEVICE_AFFILIATE_LINKS["shure-sm7db"].rakuten;
-  assert.deepEqual(Object.keys(DEVICE_AFFILIATE_LINKS).filter(id => DEVICE_AFFILIATE_LINKS[id].rakuten).sort(), ["apple-earpods-3-5mm", id, "benq-zowie-xl2566x-plus", "logicool-pro-x2-superstrike", "magewell-pro-capture-dual-hdmi", "neumann-bcm-104", "razer-viper-v3-pro-faker-edition", "shure-sm7db", "sony-inzone-buds-wf-g700n", "sony-inzone-m10s-ii-sdm-27q102"]);
+  assert.deepEqual(Object.keys(DEVICE_AFFILIATE_LINKS).filter(id => DEVICE_AFFILIATE_LINKS[id].rakuten).sort(), ["apple-earpods-3-5mm", id, "benq-zowie-xl2566x-plus", "logicool-pro-x2-superstrike", "magewell-pro-capture-dual-hdmi", "neumann-bcm-104", "razer-viper-v3-pro-faker-edition", "shure-sm7b", "shure-sm7db", "sony-inzone-buds-wf-g700n", "sony-inzone-m10s-ii-sdm-27q102"]);
   assert.equal(getDeviceAffiliateLinks(id).rakuten.label, "AT2035を楽天市場で見る");
   const monitorId = "benq-zowie-xl2566x-plus";
   const monitor = DEVICE_AFFILIATE_LINKS[monitorId].rakuten;
@@ -598,9 +612,10 @@ test("BCM 104の黒色版やPro Capture Dual HDMIの4K版に誘導しない", ()
   }
 });
 
-test("全HTMLで楽天10製品・Amazon9製品の発行リンクと掲載先を照合する", () => {
+test("全HTMLで楽天11製品・Amazon10製品の発行リンクと掲載先を照合する", () => {
   const root = new URL("../dist/client/", import.meta.url);
   const at = DEVICE_AFFILIATE_LINKS["audio-technica-at2035"].rakuten;
+  const sm7b = DEVICE_AFFILIATE_LINKS["shure-sm7b"].rakuten;
   const sm = DEVICE_AFFILIATE_LINKS["shure-sm7db"].rakuten;
   const monitor = DEVICE_AFFILIATE_LINKS["benq-zowie-xl2566x-plus"].rakuten;
   const mouse = DEVICE_AFFILIATE_LINKS["logicool-pro-x2-superstrike"].rakuten;
@@ -611,7 +626,7 @@ test("全HTMLで楽天10製品・Amazon9製品の発行リンクと掲載先を�
   const mic = DEVICE_AFFILIATE_LINKS["neumann-bcm-104"].rakuten;
   const card = DEVICE_AFFILIATE_LINKS["magewell-pro-capture-dual-hdmi"].rakuten;
   const pages = new Map([
-    ["devices/index.html", [at, sm, monitor, mouse, buds, sony, earPods, faker, mic, card]],
+    ["devices/index.html", [at, sm, sm7b, monitor, mouse, buds, sony, earPods, faker, mic, card]],
     ["streamers/k4sen/index.html", [buds, sony, faker, mic]],
     ["streamers/shaka/index.html", [card]],
     ["streamers/1tappy/index.html", [earPods]],
@@ -619,6 +634,7 @@ test("全HTMLで楽天10製品・Amazon9製品の発行リンクと掲載先を�
     ["streamers/laz/index.html", [monitor]],
     ["streamers/shomaru7/index.html", [at]],
     ["streamers/spygea/index.html", [at]],
+    ["streamers/mother3/index.html", [sm7b]],
     ["streamers/vodka/index.html", [sm]]
   ]);
   const xl2566kPages = new Set([

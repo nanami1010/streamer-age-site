@@ -93,6 +93,13 @@ export const DEVICE_AFFILIATE_LINKS: DeviceAffiliateLinksByProduct = Object.free
     },
     rakuten: '<a href="https://hb.afl.rakuten.co.jp/ichiba/5b8cd042.5606fd24.5b8cd044.b2415386/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Ftanaka-denki%2Fsdm-27q10s2%2F&link_type=text&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJ0ZXh0Iiwic2l6ZSI6IjI0MHgyNDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MCwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9" target="_blank" rel="nofollow sponsored noopener" style="word-wrap:break-word;">INZONE M10S IIを楽天市場で見る</a>'
   },
+  "shure-sm7b": {
+    amazon: {
+      url: "https://www.amazon.co.jp/dp/B0002E4Z8M?th=1&linkCode=ll2&tag=streamerage-22&linkId=2fbf938be272598586ce04fd75b57308&ref_=as_li_ss_tl",
+      issuedBy: "associates-toolbar"
+    },
+    rakuten: '<a href="https://hb.afl.rakuten.co.jp/ichiba/5bb635ac.a3af7c69.5bb635ad.15d0aaa3/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fshure-store%2Fr42406088879%2F&link_type=text&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJ0ZXh0Iiwic2l6ZSI6IjI0MHgyNDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MCwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9" target="_blank" rel="nofollow sponsored noopener" style="word-wrap:break-word;">SM7Bを楽天市場で見る</a>'
+  },
   "shure-sm7db": {
     amazon: {
       url: "https://www.amazon.co.jp/dp/B0CCSVYWMH?th=1&linkCode=ll2&tag=streamerage-22&linkId=9b48dcacfa80a52890e3840bdb88ebfb&ref_=as_li_ss_tl",
@@ -156,6 +163,7 @@ const rakutenShops: Partial<Record<DeviceProductId, string>> = {
   "logicool-pro-x2-superstrike": "logicool",
   "sony-inzone-buds-wf-g700n": "akindo",
   "sony-inzone-m10s-ii-sdm-27q102": "tanaka-denki",
+  "shure-sm7b": "shure-store",
   "shure-sm7db": "r-kojima"
 };
 
