@@ -92,12 +92,16 @@ assert.ok(robotsTxt.includes("Sitemap: https://streamerage.jp/sitemap-index.xml"
 const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
 const expectedSitemapUrls = [];
 const streamerDirectory = new URL("../src/data/streamers/", import.meta.url);
-for (const name of readdirSync(streamerDirectory).filter(name => name.endsWith(".json"))) {
-  const person = JSON.parse(readFileSync(new URL(name, streamerDirectory), "utf8"));
+const profiles = readdirSync(streamerDirectory)
+  .filter(name => name.endsWith(".json"))
+  .map(name => JSON.parse(readFileSync(new URL(name, streamerDirectory), "utf8")));
+for (const person of profiles) {
+  const name = person.slug;
   const html = readFileSync(new URL(`../dist/client/streamers/${person.slug}/index.html`, import.meta.url), "utf8");
   const title = html.match(/<title>([^<]+)<\/title>/)?.[1] ?? "";
   const description = html.match(/<meta name="description" content="([^"]+)"/)?.[1] ?? "";
   const birthday = formatBirthday(person.birthDate, person.birthMonthDay);
+  assert.doesNotMatch(title, /\d+歳/, name);
   assert.doesNotMatch(description, /\d+歳/, name);
   assert.equal(title.includes("使用デバイス"), Boolean(person.devices?.length), name);
   assert.equal(description.includes("使用デバイス"), Boolean(person.devices?.length), name);
@@ -108,7 +112,20 @@ for (const name of readdirSync(streamerDirectory).filter(name => name.endsWith("
     assert.ok(description.includes("出典付き"), name);
   }
   if (person.birthDate) {
-    assert.ok(title.includes("年齢・生年月日・同学年"), name);
+    if (person.slug === "mondo") {
+      const peers = profiles.filter(other =>
+        other.slug !== person.slug && getSchoolYear(other.birthDate) === getSchoolYear(person.birthDate)
+      );
+      assert.equal(title, "Mondo（モンド）の年齢と誕生日｜同学年の配信者・使用デバイス | STREAMER AGE");
+      assert.ok(description.startsWith(`${person.affiliation}所属のMondo（モンド）は${birthday}生まれ。`));
+      assert.ok(description.includes(`同学年の配信者${peers.length}人`));
+      for (const [field, value] of Object.entries({ title, description })) {
+        assert.ok(html.includes(`property="og:${field}" content="${value}"`), name);
+        assert.ok(html.includes(`name="twitter:${field}" content="${value}"`), name);
+      }
+    } else {
+      assert.ok(title.includes("年齢・生年月日・同学年"), name);
+    }
     assert.ok(description.includes(birthday + "生まれ"), name);
     assert.ok(description.includes(getSchoolYear(person.birthDate) + "年度生まれ"), name);
   } else {
@@ -119,14 +136,7 @@ for (const name of readdirSync(streamerDirectory).filter(name => name.endsWith("
 }
 
 const generationYears = new Set(
-  readdirSync(streamerDirectory)
-    .filter((name) => name.endsWith(".json"))
-    .map((name) => {
-      const streamer = JSON.parse(
-        readFileSync(new URL(name, streamerDirectory), "utf8")
-      );
-      return getSchoolYear(streamer.birthDate);
-    })
+  profiles.map(person => getSchoolYear(person.birthDate))
     .filter((year) => year !== null)
 );
 const generationPaths = [

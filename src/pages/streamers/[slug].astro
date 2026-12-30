@@ -7,19 +7,25 @@ import type { Streamer } from "../../lib/streamers";
 import { getValidatedStreamers } from "../../lib/streamers";
 import { calculateAge } from "../../utils/age";
 import { formatBirthday } from "../../utils/birthday";
-import { getSchoolYear } from "../../utils/generation";
+import { getSchoolYear, groupBySchoolYear } from "../../utils/generation";
 
 // JSONに登録された配信者ごとにページを生成
 export const getStaticPaths = (async () => {
   const streamers = await getValidatedStreamers();
 
-  return streamers.map((streamer) => ({
-    params: { slug: streamer.slug },
-    props: { streamer }
-  }));
+  const cohortSizes = new Map(
+    groupBySchoolYear(streamers).map(({ year, members }) => [year, members.length])
+  );
+
+  return streamers.map((streamer) => {
+    const year = getSchoolYear(streamer.birthDate);
+    // 同じ年度の登録人数から本人を除く。
+    const peerCount = year === null ? 0 : (cohortSizes.get(year) ?? 1) - 1;
+    return { params: { slug: streamer.slug }, props: { streamer, peerCount } };
+  });
 }) satisfies GetStaticPaths;
 
-const { streamer } = Astro.props as { streamer: Streamer };
+const { streamer, peerCount } = Astro.props as { streamer: Streamer; peerCount: number };
 
 const age = calculateAge(streamer.birthDate);
 const schoolYear = getSchoolYear(streamer.birthDate);
@@ -36,13 +42,18 @@ const birthdaySummary = streamer.birthDate
 const devices = streamer.devices ?? [];
 const deviceTypes = [...new Set(devices.map((device) => device.type))];
 const deviceExamples = deviceTypes.slice(0, 3).join("、") + (deviceTypes.length > 3 ? "など" : "");
-const profileSummary = [
-  birthdaySummary,
-  streamer.affiliation ? `所属は${streamer.affiliation}です。` : "",
-  devices.length
-    ? `使用デバイス${devices.length}件（${deviceExamples}）を出典付きで紹介します。`
-    : ""
-].join("");
+// 読みを併記する検索用の文面は、まずMondoのページだけで試す。
+const reading = streamer.slug === "mondo" && streamer.birthDate && peerCount > 0 ? "モンド" : null;
+const profileName = reading ? `${streamer.name}（${reading}）` : streamer.name;
+const topic = reading ? "年齢と誕生日｜同学年の配信者" : profileTopic;
+const affiliation = streamer.affiliation;
+const introduction = reading
+  ? `${affiliation ? affiliation + "所属の" : ""}${profileName}は${birthday}生まれ。` +
+    `現在の年齢と、同学年の配信者${peerCount}人（${schoolYear}年度生まれ）を確認できます。`
+  : birthdaySummary + (affiliation ? `所属は${affiliation}です。` : "");
+const profileSummary = introduction + (devices.length
+  ? `使用デバイス${devices.length}件（${deviceExamples}）を出典付きで紹介します。`
+  : "");
 const initial = streamer.name.trim().charAt(0).toUpperCase();
 const profileImage = getDisplayProfileImage(
   streamer.profileImage,
@@ -61,7 +72,7 @@ const birthdaySources = birthdaySourceField
 ---
 
 <Layout
-  title={`${streamer.name}の${profileTopic}${devices.length ? "・使用デバイス" : ""} | STREAMER AGE`}
+  title={`${profileName}の${topic}${devices.length ? "・使用デバイス" : ""} | STREAMER AGE`}
   description={profileSummary}
   canonicalPath={`/streamers/${streamer.slug}/`}
   ogType="profile"
