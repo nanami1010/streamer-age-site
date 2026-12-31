@@ -235,3 +235,101 @@ test("年度ページのSEOメタ情報と検索掲載設定が一致する", as
     );
   }
 });
+
+const birthYears = [...new Set(knownBirthDateStreamers.map(s => Number(s.birthDate.slice(0, 4))))];
+const bornIn = (year: number) => knownBirthDateStreamers
+  .filter(s => s.birthDate.startsWith(year + "-"))
+  .sort((a, b) => a.birthDate.localeCompare(b.birthDate));
+
+test("生まれ年一覧から全員を重複なく探せて、正規URLは既存の年度ページを使う", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 820 });
+  await page.goto("/generations/");
+  const birth = page.getByRole("button", { name: "生まれ年", exact: true });
+  await birth.click();
+  await expect(page).toHaveURL(/\/generations\/#birth$/);
+  await expect(page.getByRole("heading", { name: "生まれ年で探す" })).toBeVisible();
+  await expect(page.locator("[data-generation-link]:visible")).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const links = await page.locator("[data-birth-year]:visible").evaluateAll(links =>
+    links.map(link => ({ year: Number(link.getAttribute("data-birth-year")), href: link.getAttribute("href")! }))
+  );
+  expect(links.map(link => link.year)).toEqual([...birthYears].sort((a, b) => b - a));
+
+  const seen: string[] = [];
+  for (const { year, href } of links) {
+    const target = generations.some(group => group.year === year) ? year : year - 1;
+    expect(href).toBe(`/generations/${target}/#birth-${year}`);
+    const response = await page.goto(href, { waitUntil: "domcontentloaded" });
+    if (response) expect(response.status()).toBe(200);
+    await expect(birth).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#generation-heading")).toHaveText(`${year}年生まれの配信者`);
+    await expect(page.locator(".generation-hero__range")).toHaveText(`${year}年1月1日〜${year}年12月31日生まれ`);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://streamerage.jp/generations/${target}/`);
+    const expected = bornIn(year);
+    const cards = page.locator("[data-generation-streamer]:visible");
+    await expect(cards).toHaveCount(expected.length);
+    const actual = await cards.evaluateAll(nodes => nodes.map(node => ({
+      path: node.querySelector(".streamer-card__link")?.getAttribute("href"),
+      date: node.querySelector("time")?.dateTime,
+      age: node.querySelector("[data-birth]")?.textContent?.trim()
+    })));
+    expect(actual.map(item => item.date)).toEqual(expected.map(s => s.birthDate));
+    expect(actual.map(item => item.path).sort()).toEqual(expected.map(s => `/streamers/${s.slug}/`).sort());
+    expect(actual.map(item => item.age)).toEqual(expected.map(s => `${calculateAge(s.birthDate)}歳`));
+    seen.push(...actual.map(item => item.path!));
+    await expect(page.locator("[data-generation-count]")).toHaveText(String(expected.length));
+    await expect(page.locator("[data-generation-affiliation-filter] option")).toHaveText([
+      "すべての所属", ...getAffiliationOptions(expected.map(s => s.affiliation))
+    ]);
+  }
+  expect(new Set(seen).size).toBe(knownBirthDateStreamers.length);
+  expect(seen).toHaveLength(knownBirthDateStreamers.length);
+});
+
+test("同じ人数でも早生まれが入れ替わり、所属・戻る・進むと連動する", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 860 });
+  await page.goto("/generations/1996/?preview=1");
+  const school = page.getByRole("button", { name: "同学年", exact: true });
+  const birth = page.getByRole("button", { name: "生まれ年", exact: true });
+  const select = page.locator("[data-generation-affiliation-filter]");
+  await expect(school).toHaveAttribute("aria-pressed", "true");
+  await expect(generationCardFor(page, "ade")).toBeVisible();
+  await select.selectOption("REJECT");
+  await birth.focus();
+  await page.keyboard.press("Enter");
+  await expect(select).toHaveValue("REJECT");
+  await expect(generationCardFor(page, "Zerost")).toBeVisible();
+  await expect(page.locator("[data-generation-count]")).toHaveText("3");
+  await select.selectOption("RIDDLE");
+  await expect(generationCardFor(page, "ボドカ")).toBeVisible();
+  await school.click();
+  await expect(page).toHaveURL(/\/generations\/1996\/\?preview=1$/);
+  await expect(select).toHaveValue("");
+  await expect(generationCardFor(page, "ade")).toBeVisible();
+  await expect(generationCardFor(page, "ボドカ")).toHaveCount(0);
+  await page.goBack();
+  await expect(select).toHaveValue("RIDDLE");
+  await expect(page.locator("[data-generation-count]")).toHaveText("1");
+  await page.goForward();
+  await expect(school).toHaveAttribute("aria-pressed", "true");
+  await birth.click();
+  await page.reload();
+  await expect(birth).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("[data-generation-count]")).toHaveText("8");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByRole("link", { name: /生まれ年一覧に戻る/ }).click();
+  await expect(page.locator('[data-birth-year="1996"]')).toBeVisible();
+  await page.locator('[data-birth-year="1996"]').click();
+  await expect(page.locator("#generation-heading")).toHaveText("1996年生まれの配信者");
+});
+
+test("登録がない生まれ年は0件を明示し、同学年に戻せる", async ({ page }) => {
+  const empty = generations.find(group => !birthYears.includes(group.year));
+  test.skip(!empty, "すべての年度に同じ年生まれの登録がある");
+  await page.goto(`/generations/${empty!.year}/`);
+  await page.getByRole("button", { name: "生まれ年", exact: true }).click();
+  await expect(page.locator("[data-generation-empty]")).toContainText(`${empty!.year}年生まれ`);
+  await expect(page.locator("[data-generation-count]")).toHaveText("0");
+  await page.getByRole("button", { name: "同学年", exact: true }).click();
+  await expect(page.locator("[data-generation-streamer]:visible")).toHaveCount(empty!.members.length);
+});

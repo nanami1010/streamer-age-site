@@ -1,11 +1,13 @@
 ---
 import { getGenerationLabel } from "../../config/generations";
+import GenerationSwitch from "../../components/GenerationSwitch.astro";
 import Layout from "../../layouts/Layout.astro";
 import { getValidatedStreamers } from "../../lib/streamers";
-import { getSchoolYearRange, groupBySchoolYear } from "../../utils/generation";
+import { getBirthYearRange, getSchoolYearRange, groupByBirthYear, groupBySchoolYear } from "../../utils/generation";
 
 const streamers = await getValidatedStreamers();
 const generations = groupBySchoolYear(streamers);
+const birthYears = groupByBirthYear(streamers);
 ---
 
 <Layout
@@ -17,51 +19,77 @@ const generations = groupBySchoolYear(streamers);
     <section class="generations-hero" aria-labelledby="generations-heading">
       <div class="generations-hero__inner">
         <p class="generations-hero__eyebrow">STREAMER GENERATIONS</p>
-        <h1 id="generations-heading">同学年で探す</h1>
-        <p class="generations-hero__lead">
-          配信者を生年月日から年度別にまとめています。
-        </p>
-        <p class="generations-hero__note">
-          4月2日から翌年4月1日までを同じ年度として分類しています。実際に同じ学校へ通っていたことを示すものではありません。
+        <h1 id="generations-heading" aria-live="polite">同学年で探す</h1>
+        <GenerationSwitch />
+        <p class="generations-hero__lead" data-generation-lead>
+          4月2日から翌年4月1日までに生まれた配信者をまとめています。
         </p>
       </div>
     </section>
 
-    <section class="generations-content" aria-labelledby="generation-list-heading">
-      <div class="generations-content__heading">
-        <div>
-          <p>GENERATIONS</p>
-          <h2 id="generation-list-heading">年度別配信者一覧</h2>
+    {[
+      { birth: false, groups: generations.map(group => ({ ...group, pageYear: group.year })) },
+      { birth: true, groups: birthYears }
+    ].map(({ birth, groups }) => (
+      <section
+        class="generations-content"
+        aria-labelledby={birth ? "birth-list-heading" : "generation-list-heading"}
+        data-list-mode={birth ? "birth" : "school"}
+        hidden={birth}
+      >
+        <div class="generations-content__heading">
+          <div>
+            <p>GENERATIONS</p>
+            <h2 id={birth ? "birth-list-heading" : "generation-list-heading"}>
+              {birth ? "生まれ年一覧" : "年度別配信者一覧"}
+            </h2>
+          </div>
+          <p>{groups.length}{birth ? "年分を掲載" : "年度を掲載"}</p>
         </div>
-        <p>{generations.length}年度を掲載</p>
-      </div>
 
-      <div class="generation-grid">
-        {generations.map(({ year, members }) => {
-          const range = getSchoolYearRange(year);
-
-          return (
+        <div class="generation-grid">
+          {groups.map(({ year, members, pageYear }) => (
             <a
               class="generation-card"
-              href={`/generations/${year}/`}
-              data-generation-link
-              data-generation-year={year}
+              href={`/generations/${pageYear}/${birth ? "#birth-" + year : ""}`}
+              data-generation-link={birth ? undefined : ""}
+              data-generation-year={birth ? undefined : year}
+              data-birth-year={birth ? year : undefined}
             >
               <span class="generation-card__year">
-                {getGenerationLabel(year)}
+                {birth ? `${year}年生まれ` : getGenerationLabel(year)}
               </span>
               <strong>{members.length}<span>人</span></strong>
-              <span class="generation-card__range">{range.label}</span>
+              <span class="generation-card__range">
+                {birth ? getBirthYearRange(year) : getSchoolYearRange(year).label}
+              </span>
               <span class="generation-card__action">
                 配信者を見る <span aria-hidden="true">→</span>
               </span>
             </a>
-          );
-        })}
-      </div>
-    </section>
+          ))}
+        </div>
+      </section>
+    ))}
   </main>
 </Layout>
+
+<script>
+  import { initGenerationView } from "../../scripts/generation-view";
+
+  const heading = document.querySelector<HTMLElement>("#generations-heading")!;
+  const lead = document.querySelector<HTMLElement>("[data-generation-lead]")!;
+  const schoolLead = lead.textContent;
+  initGenerationView("#birth", (birth) => {
+    heading.textContent = birth ? "生まれ年で探す" : "同学年で探す";
+    lead.textContent = birth
+      ? "1月1日から12月31日までに生まれた配信者をまとめています。"
+      : schoolLead;
+    document.querySelectorAll<HTMLElement>("[data-list-mode]").forEach((list) => {
+      list.hidden = (list.dataset.listMode === "birth") !== birth;
+    });
+  });
+</script>
 
 <style>
   .generations-page {
@@ -99,7 +127,7 @@ const generations = groupBySchoolYear(streamers);
   .generations-hero__inner {
     position: relative;
     z-index: 1;
-    padding-block: 64px;
+    padding-block: 48px;
   }
 
   .generations-hero__eyebrow,
@@ -122,14 +150,6 @@ const generations = groupBySchoolYear(streamers);
     margin: 17px 0 0;
     color: #d9e1f2;
     font-size: clamp(16px, 2vw, 18px);
-  }
-
-  .generations-hero__note {
-    max-width: 760px;
-    margin: 18px 0 0;
-    color: var(--color-text-on-dark-muted);
-    font-size: 13px;
-    line-height: 1.75;
   }
 
   .generations-content {
@@ -159,6 +179,7 @@ const generations = groupBySchoolYear(streamers);
   }
 
   .generations-content__heading > p {
+    white-space: nowrap;
     color: var(--color-text-muted);
     font-size: 14px;
   }
@@ -244,7 +265,9 @@ const generations = groupBySchoolYear(streamers);
     }
 
     .generations-content__heading {
-      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: end;
     }
 
     .generation-grid {
@@ -257,7 +280,7 @@ const generations = groupBySchoolYear(streamers);
     }
   }
 
-  @media (max-width: 340px) {
+  @media (max-width: 370px) {
     .generations-hero__inner,
     .generations-content {
       width: min(calc(100% - 24px), var(--content-width));

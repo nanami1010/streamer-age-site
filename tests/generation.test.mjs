@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import {
+  getBirthYear,
+  getBirthYearRange,
+  groupByBirthYear,
   getSchoolYear,
   getSchoolYearRange,
   groupBySchoolYear
@@ -28,6 +31,28 @@ assert.deepEqual(getSchoolYearRange(1990), {
   endDate: "1991-04-01",
   label: "1990年4月2日〜1991年4月1日"
 });
+
+for (const date of ["1990-01-01", "1990-04-01", "1990-04-02", "1990-12-31"]) {
+  assert.equal(getBirthYear(date), 1990);
+}
+assert.equal(getBirthYear("1991-01-01"), 1991);
+assert.equal(getBirthYear("2000-02-29"), 2000);
+assert.equal(getBirthYear("1991-02-29"), null);
+assert.equal(getBirthYear(null), null);
+assert.equal(getBirthYearRange(1996), "1996年1月1日〜1996年12月31日");
+
+const calendarGroups = groupByBirthYear([
+  { birthDate: "1990-04-01" },
+  { birthDate: "1990-12-31" },
+  { birthDate: "1991-01-01" },
+  { birthDate: null },
+  { birthDate: "1991-02-29" }
+]);
+assert.deepEqual(
+  calendarGroups.map(({ year, pageYear, members }) => [year, pageYear, members.length]),
+  [[1991, 1990, 1], [1990, 1990, 2]],
+  "早生まれの人しかいない年も、既存の年度ページを使って探せる"
+);
 
 const grouped = groupBySchoolYear([
   { name: "A", birthDate: "1991-03-24" },

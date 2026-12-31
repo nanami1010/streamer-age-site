@@ -1,0 +1,242 @@
+---
+import StreamerCardLinks from "./StreamerCardLinks.astro";
+import { getDisplayProfileImage } from "../lib/profile-image";
+import type { Streamer } from "../lib/streamers";
+import { calculateAge } from "../utils/age";
+
+interface Props {
+  streamers: Streamer[];
+}
+
+const { streamers } = Astro.props;
+
+function formatBirthDate(birthDate: string) {
+  const [birthYear, month, day] = birthDate.split("-").map(Number);
+  return `${birthYear}年${month}月${day}日`;
+}
+---
+
+{streamers.map((streamer) => {
+  const age = calculateAge(streamer.birthDate);
+  const birthDate = streamer.birthDate!;
+  const initial = streamer.name.trim().charAt(0).toUpperCase();
+  const profileImage = getDisplayProfileImage(
+    streamer.profileImage,
+    "generationCard"
+  );
+
+  return (
+    <article
+      class="generation-streamer-card"
+      data-generation-streamer
+      data-birth-year={birthDate.slice(0, 4)}
+      data-affiliation={streamer.affiliation}
+    >
+      <div class="generation-streamer-card__header">
+        <div class="generation-streamer-card__avatar">
+          {profileImage ? (
+            <img
+              src={profileImage.src}
+              alt={profileImage.alt}
+              width="64"
+              height="64"
+              loading="lazy"
+              decoding="async"
+            />
+          ) : (
+            <span aria-hidden="true">{initial}</span>
+          )}
+          {profileImage?.credit && (
+            <small class="generation-streamer-card__image-credit">
+              {profileImage.credit}
+            </small>
+          )}
+        </div>
+        <div class="generation-streamer-card__identity">
+          <h2>{streamer.name}</h2>
+          {streamer.affiliation && <p>{streamer.affiliation}</p>}
+        </div>
+      </div>
+
+      <div class="genre-list" aria-label="ジャンル">
+        {streamer.genres.map((genre) => <span>{genre}</span>)}
+      </div>
+
+      <dl class="generation-streamer-card__facts">
+        <div>
+          <dt>現在の年齢</dt>
+          <dd data-birth={birthDate}>{age === null ? "非公開" : `${age}歳`}</dd>
+        </div>
+        <div>
+          <dt>生年月日</dt>
+          <dd><time datetime={birthDate}>{formatBirthDate(birthDate)}</time></dd>
+        </div>
+      </dl>
+
+      <StreamerCardLinks
+        name={streamer.name}
+        slug={streamer.slug}
+        deviceCount={streamer.devices?.length ?? 0}
+      />
+    </article>
+  );
+})}
+
+<style>
+  .generation-streamer-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 22px;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    transition:
+      border-color 180ms ease,
+      box-shadow 180ms ease,
+      transform 180ms ease;
+  }
+
+  .generation-streamer-card[hidden] {
+    display: none;
+  }
+
+  .generation-streamer-card:hover {
+    border-color: #c8c0f5;
+    box-shadow: 0 18px 48px rgb(15 23 42 / 13%);
+    transform: translateY(-3px);
+  }
+
+  .generation-streamer-card__header {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .generation-streamer-card__avatar {
+    position: relative;
+    display: grid;
+    width: 64px;
+    height: 64px;
+    flex: 0 0 64px;
+    overflow: hidden;
+    place-items: center;
+    border-radius: 17px;
+    background: linear-gradient(145deg, var(--color-purple-soft), var(--color-teal-soft));
+    color: var(--color-purple);
+    font-size: 26px;
+    font-weight: 800;
+  }
+
+  .generation-streamer-card__avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .generation-streamer-card__image-credit {
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    left: 3px;
+    overflow: hidden;
+    padding: 2px 4px;
+    border-radius: 4px;
+    background: rgb(11 16 32 / 78%);
+    color: #fff;
+    font-size: 7px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .generation-streamer-card__identity {
+    min-width: 0;
+  }
+
+  .generation-streamer-card__identity h2 {
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-size: 25px;
+    line-height: 1.18;
+  }
+
+  .generation-streamer-card__identity p {
+    margin: 6px 0 0;
+    overflow-wrap: anywhere;
+    color: var(--color-text-muted);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .genre-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 18px;
+  }
+
+  .genre-list span {
+    padding: 5px 10px;
+    border: 1px solid #dcd6ff;
+    border-radius: 999px;
+    background: var(--color-purple-soft);
+    color: #5842bd;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .generation-streamer-card__facts {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: 1px;
+    margin: 20px 0 0;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: 13px;
+    background: var(--color-border);
+  }
+
+  .generation-streamer-card__facts div {
+    min-width: 0;
+    padding: 13px;
+    background: #fafbfe;
+  }
+
+  .generation-streamer-card__facts dt {
+    color: var(--color-text-muted);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .generation-streamer-card__facts dd {
+    margin: 5px 0 0;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .generation-streamer-card__facts div:first-child dd {
+    color: var(--color-purple);
+    font-size: 22px;
+    line-height: 1;
+  }
+
+  @media (max-width: 600px) {
+    .generation-streamer-card {
+      padding: 20px;
+    }
+  }
+
+  @media (max-width: 340px) {
+    .generation-streamer-card__facts div {
+      padding: 11px;
+    }
+  }
+</style>

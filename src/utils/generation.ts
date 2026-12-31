@@ -52,11 +52,22 @@ export function getSchoolYearRange(year: number): SchoolYearRange {
   };
 }
 
-export function groupBySchoolYear<T extends BirthDateRecord>(items: T[]) {
+export function getBirthYear(birthDate: string | null): number | null {
+  return birthDate ? parseIsoDate(birthDate)?.year ?? null : null;
+}
+
+export function getBirthYearRange(year: number) {
+  return `${year}年1月1日〜${year}年12月31日`;
+}
+
+function groupByYear<T extends BirthDateRecord>(
+  items: T[],
+  yearOf: (date: string | null) => number | null
+) {
   const groups = new Map<number, T[]>();
 
   for (const item of items) {
-    const year = getSchoolYear(item.birthDate);
+    const year = yearOf(item.birthDate);
     if (year === null) continue;
 
     const group = groups.get(year) ?? [];
@@ -66,4 +77,18 @@ export function groupBySchoolYear<T extends BirthDateRecord>(items: T[]) {
 
   return Array.from(groups, ([year, members]) => ({ year, members }))
     .sort((left, right) => right.year - left.year);
+}
+
+export function groupBySchoolYear<T extends BirthDateRecord>(items: T[]) {
+  return groupByYear(items, getSchoolYear);
+}
+
+// 年度ページがない年は全員が早生まれ。前年の年度ページ内で表示する。
+export function groupByBirthYear<T extends BirthDateRecord>(items: T[]) {
+  const schools = new Set(items.map(item => getSchoolYear(item.birthDate)));
+  return groupByYear(items, getBirthYear).map(({ year, members }) => ({
+    year,
+    members,
+    pageYear: schools.has(year) ? year : year - 1
+  }));
 }

@@ -1,48 +1,49 @@
 ---
 import type { GetStaticPaths } from "astro";
+import GenerationCards from "../../components/GenerationCards.astro";
+import GenerationSwitch from "../../components/GenerationSwitch.astro";
 import { getGenerationLabel } from "../../config/generations";
-import StreamerCardLinks from "../../components/StreamerCardLinks.astro";
 import Layout from "../../layouts/Layout.astro";
-import { getDisplayProfileImage } from "../../lib/profile-image";
 import type { Streamer } from "../../lib/streamers";
 import { getValidatedStreamers } from "../../lib/streamers";
-import {
-  getAffiliationOptions,
-  getAffiliationOrganizations
-} from "../../utils/affiliation";
-import { calculateAge } from "../../utils/age";
-import { getSchoolYearRange, groupBySchoolYear } from "../../utils/generation";
+import { getAffiliationOptions } from "../../utils/affiliation";
+import { getBirthYear, getSchoolYearRange, groupByBirthYear, groupBySchoolYear } from "../../utils/generation";
 
 interface Props {
   year: number;
   streamers: Streamer[];
+  earlyBirthdays: Streamer[];
+  hasNextBirthYear: boolean;
 }
 
 export const getStaticPaths = (async () => {
   const streamers = await getValidatedStreamers();
+  const birthYears = groupByBirthYear(streamers);
+  const byDate = (a: Streamer, b: Streamer) => a.birthDate!.localeCompare(b.birthDate!);
 
-  return groupBySchoolYear(streamers).map(({ year, members }) => ({
-    params: { year: String(year) },
-    props: {
-      year,
-      streamers: [...members].sort((left, right) =>
-        (left.birthDate ?? "").localeCompare(right.birthDate ?? "")
-      )
-    }
-  }));
+  return groupBySchoolYear(streamers).map(({ year, members }) => {
+    const { startDate } = getSchoolYearRange(year);
+    return {
+      params: { year: String(year) },
+      props: {
+        year,
+        streamers: members.sort(byDate),
+        // 1月1日〜4月1日だけを補い、4月2日〜12月31日のカードは両方で使う。
+        earlyBirthdays: streamers.filter(s =>
+          getBirthYear(s.birthDate) === year && s.birthDate! < startDate
+        ).sort(byDate),
+        hasNextBirthYear: birthYears.some(g => g.pageYear === year && g.year === year + 1)
+      }
+    };
+  });
 }) satisfies GetStaticPaths;
 
-const { year, streamers } = Astro.props as Props;
+const { year, streamers, earlyBirthdays, hasNextBirthYear } = Astro.props as Props;
 const generationLabel = getGenerationLabel(year);
 const range = getSchoolYearRange(year);
 const affiliations = getAffiliationOptions(
   streamers.map((streamer) => streamer.affiliation)
 );
-
-function formatBirthDate(birthDate: string) {
-  const [birthYear, month, day] = birthDate.split("-").map(Number);
-  return `${birthYear}年${month}月${day}日`;
-}
 ---
 
 <Layout
@@ -56,7 +57,8 @@ function formatBirthDate(birthDate: string) {
         <a href="/generations/" class="back-link">← 年度一覧に戻る</a>
         <p class="generation-hero__eyebrow">STREAMER GENERATION</p>
         <h1 id="generation-heading"><span>{generationLabel}</span><span>の配信者</span></h1>
-        <p class="generation-hero__range">{range.label}生まれ</p>
+        <GenerationSwitch />
+        <p class="generation-hero__range" aria-live="polite">{range.label}生まれ</p>
         <p class="generation-hero__note">
           生年月日を基準にした一般的な日本の学年区分です。実際に同じ学校へ通っていたことを示すものではありません。
         </p>
@@ -67,13 +69,15 @@ function formatBirthDate(birthDate: string) {
       class="generation-content"
       aria-labelledby="generation-streamers-heading"
       data-generation-filter-root
+      data-year={year}
+      data-next-year={hasNextBirthYear ? year + 1 : undefined}
     >
       <div class="generation-content__heading">
         <div>
           <p>STREAMERS</p>
           <h2 id="generation-streamers-heading">登録配信者</h2>
         </div>
-        <p><strong data-generation-count>{streamers.length}</strong>人を表示中</p>
+        <p role="status"><strong data-generation-count>{streamers.length}</strong>人を表示中</p>
       </div>
 
       <div class="generation-filter">
@@ -94,73 +98,9 @@ function formatBirthDate(birthDate: string) {
         id={`generation-${year}-streamer-list`}
         class="generation-streamer-grid"
       >
-        {streamers.map((streamer) => {
-          const age = calculateAge(streamer.birthDate);
-          const birthDate = streamer.birthDate!;
-          const initial = streamer.name.trim().charAt(0).toUpperCase();
-          const profileImage = getDisplayProfileImage(
-            streamer.profileImage,
-            "generationCard"
-          );
-
-          return (
-            <article
-              class="generation-streamer-card"
-              data-generation-streamer
-              data-affiliations={JSON.stringify(
-                getAffiliationOrganizations(streamer.affiliation)
-              )}
-            >
-              <div class="generation-streamer-card__header">
-                <div class="generation-streamer-card__avatar">
-                  {profileImage ? (
-                    <img
-                      src={profileImage.src}
-                      alt={profileImage.alt}
-                      width="64"
-                      height="64"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  ) : (
-                    <span aria-hidden="true">{initial}</span>
-                  )}
-                  {profileImage?.credit && (
-                    <small class="generation-streamer-card__image-credit">
-                      {profileImage.credit}
-                    </small>
-                  )}
-                </div>
-                <div class="generation-streamer-card__identity">
-                  <h2>{streamer.name}</h2>
-                  {streamer.affiliation && <p>{streamer.affiliation}</p>}
-                </div>
-              </div>
-
-              <div class="genre-list" aria-label="ジャンル">
-                {streamer.genres.map((genre) => <span>{genre}</span>)}
-              </div>
-
-              <dl class="generation-streamer-card__facts">
-                <div>
-                  <dt>現在の年齢</dt>
-                  <dd data-birth={birthDate}>{age === null ? "非公開" : `${age}歳`}</dd>
-                </div>
-                <div>
-                  <dt>生年月日</dt>
-                  <dd><time datetime={birthDate}>{formatBirthDate(birthDate)}</time></dd>
-                </div>
-              </dl>
-
-              <StreamerCardLinks
-                name={streamer.name}
-                slug={streamer.slug}
-                deviceCount={streamer.devices?.length ?? 0}
-              />
-            </article>
-          );
-        })}
+        <GenerationCards streamers={streamers} />
       </div>
+      <template><GenerationCards streamers={earlyBirthdays} /></template>
       <p class="generation-filter__empty" data-generation-empty hidden>
         該当する配信者が見つかりません
       </p>
@@ -169,98 +109,83 @@ function formatBirthDate(birthDate: string) {
 </Layout>
 
 <script>
-  import { normalizeAffiliationFilterValue } from "../../utils/affiliation";
+  import { initGenerationView } from "../../scripts/generation-view";
+  import { updateDisplayedAges } from "../../scripts/update-displayed-ages";
+  import { getAffiliationOptions, getAffiliationOrganizations, normalizeAffiliationFilterValue } from "../../utils/affiliation";
   import { matchesAffiliation } from "../../utils/filter";
+  import { getBirthYearRange } from "../../utils/generation";
 
-  document
-    .querySelectorAll<HTMLElement>("[data-generation-filter-root]")
-    .forEach((root) => {
-      const select = root.querySelector<HTMLSelectElement>(
-        "[data-generation-affiliation-filter]"
-      );
-      const count = root.querySelector<HTMLElement>("[data-generation-count]");
-      const emptyMessage = root.querySelector<HTMLElement>(
-        "[data-generation-empty]"
-      );
-      const cards = Array.from(
-        root.querySelectorAll<HTMLElement>("[data-generation-streamer]")
-      ).map((element) => {
-        let affiliations: string[] = [];
+  const root = document.querySelector<HTMLElement>("[data-generation-filter-root]")!;
+  const year = Number(root.dataset.year);
+  const nextHash = root.hasAttribute("data-next-year") ? `#birth-${year + 1}` : undefined;
+  const heading = document.querySelector<HTMLElement>("#generation-heading span")!;
+  const range = document.querySelector<HTMLElement>(".generation-hero__range")!;
+  const note = document.querySelector<HTMLElement>(".generation-hero__note")!;
+  const back = document.querySelector<HTMLAnchorElement>(".generation-hero .back-link")!;
+  const school = { heading: heading.textContent, range: range.textContent, note: note.textContent };
+  const select = root.querySelector<HTMLSelectElement>("[data-generation-affiliation-filter]")!;
+  const count = root.querySelector<HTMLElement>("[data-generation-count]")!;
+  const empty = root.querySelector<HTMLElement>("[data-generation-empty]")!;
+  const grid = root.querySelector<HTMLElement>(".generation-streamer-grid")!;
+  const early = root.querySelector<HTMLTemplateElement>("template")!;
 
-        try {
-          const parsedAffiliations: unknown = JSON.parse(
-            element.dataset.affiliations ?? "[]"
-          );
-          if (
-            Array.isArray(parsedAffiliations) &&
-            parsedAffiliations.every(
-              (affiliation) => typeof affiliation === "string"
-            )
-          ) {
-            affiliations = parsedAffiliations;
-          }
-        } catch {
-          affiliations = [];
-        }
+  function readCards(container: ParentNode) {
+    return Array.from(container.querySelectorAll<HTMLElement>("[data-generation-streamer]"), element => ({
+      element,
+      year: Number(element.dataset.birthYear),
+      affiliation: element.dataset.affiliation ?? null
+    }));
+  }
+  const schoolCards = readCards(grid);
+  const allCards = [...readCards(early.content), ...schoolCards];
+  let cards = schoolCards;
 
-        return { element, affiliations };
-      });
+  function filterCards() {
+    let visible = 0;
+    for (const { element, affiliation } of cards) {
+      element.hidden = !matchesAffiliation(getAffiliationOrganizations(affiliation), select.value);
+      if (!element.hidden) visible++;
+    }
+    count.textContent = String(visible);
+    empty.hidden = visible > 0;
+  }
 
-      if (!select || !count || !emptyMessage) return;
+  function filterUrl() {
+    const url = new URL(location.href);
+    if (select.value) url.searchParams.set("affiliation", select.value);
+    else url.searchParams.delete("affiliation");
+    return url;
+  }
 
-      const applyUrlState = () => {
-        const value = new URLSearchParams(window.location.search).get(
-          "affiliation"
-        );
-        const availableAffiliations = Array.from(
-          select.options,
-          (option) => option.value
-        ).filter((optionValue) => optionValue !== "");
-        select.value = normalizeAffiliationFilterValue(
-          value ?? "",
-          availableAffiliations
-        );
-      };
+  select.addEventListener("change", () => {
+    history.pushState(null, "", filterUrl());
+    filterCards();
+  });
 
-      const syncUrl = (mode: "push" | "replace") => {
-        const url = new URL(window.location.href);
-        if (select.value === "") {
-          url.searchParams.delete("affiliation");
-        } else {
-          url.searchParams.set("affiliation", select.value);
-        }
+  initGenerationView(`#birth-${year}`, (birth) => {
+    const target = location.hash === nextHash ? year + 1 : year;
+    heading.textContent = birth ? `${target}年生まれ` : school.heading;
+    range.textContent = birth ? getBirthYearRange(target) + "生まれ" : school.range;
+    note.textContent = birth ? "早生まれを含め、同じ年に生まれた配信者を表示しています。" : school.note;
+    back.href = birth ? "/generations/#birth" : "/generations/";
+    back.textContent = birth ? "← 生まれ年一覧に戻る" : "← 年度一覧に戻る";
 
-        const nextUrl = `${url.pathname}${url.search}${url.hash}`;
-        if (mode === "push") {
-          window.history.pushState({}, "", nextUrl);
-        } else {
-          window.history.replaceState({}, "", nextUrl);
-        }
-      };
+    cards = birth ? allCards.filter(card => card.year === target) : schoolCards;
+    grid.replaceChildren(...cards.map(card => card.element));
+    updateDisplayedAges(grid);
 
-      const updateResults = (historyMode?: "push" | "replace") => {
-        let visibleCount = 0;
-
-        for (const card of cards) {
-          const matches = matchesAffiliation(card.affiliations, select.value);
-          card.element.hidden = !matches;
-          if (matches) visibleCount += 1;
-        }
-
-        count.textContent = String(visibleCount);
-        emptyMessage.hidden = visibleCount !== 0;
-        if (historyMode) syncUrl(historyMode);
-      };
-
-      select.addEventListener("change", () => updateResults("push"));
-      window.addEventListener("popstate", () => {
-        applyUrlState();
-        updateResults();
-      });
-
-      applyUrlState();
-      updateResults("replace");
-    });
+    const options = getAffiliationOptions(cards.map(card => card.affiliation));
+    const requested = new URLSearchParams(location.search).get("affiliation") ?? "";
+    select.replaceChildren(new Option("すべての所属", ""), ...options.map(name => new Option(name, name)));
+    select.value = normalizeAffiliationFilterValue(requested, options);
+    select.disabled = !options.length;
+    empty.textContent = !cards.length
+      ? `${target}年生まれの配信者はまだ登録されていません。`
+      : "該当する配信者が見つかりません";
+    filterCards();
+    const url = filterUrl();
+    if (url.href !== location.href) history.replaceState(null, "", url);
+  }, nextHash);
 </script>
 
 <style>
@@ -299,7 +224,7 @@ function formatBirthDate(birthDate: string) {
   .generation-hero__inner {
     position: relative;
     z-index: 1;
-    padding-block: 28px 54px;
+    padding-block: 20px 36px;
   }
 
   .back-link {
@@ -356,7 +281,7 @@ function formatBirthDate(birthDate: string) {
   }
 
   .generation-content {
-    padding-block: 48px 24px;
+    padding-block: 36px 24px;
   }
 
   .generation-content__heading {
@@ -395,10 +320,12 @@ function formatBirthDate(birthDate: string) {
 
   .generation-filter {
     display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
     max-width: 420px;
-    gap: 9px;
+    gap: 14px;
     margin-bottom: 24px;
-    padding: 18px;
+    padding: 12px 16px;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-large);
     background: var(--color-surface);
@@ -435,27 +362,6 @@ function formatBirthDate(birthDate: string) {
     gap: 20px;
   }
 
-  .generation-streamer-card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    padding: 22px;
-    min-width: 0;
-    overflow: hidden;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-large);
-    background: var(--color-surface);
-    box-shadow: var(--shadow-card);
-    transition:
-      border-color 180ms ease,
-      box-shadow 180ms ease,
-      transform 180ms ease;
-  }
-
-  .generation-streamer-card[hidden] {
-    display: none;
-  }
-
   .generation-filter__empty {
     margin: 0;
     padding: 48px 24px;
@@ -466,130 +372,6 @@ function formatBirthDate(birthDate: string) {
     text-align: center;
   }
 
-  .generation-streamer-card:hover {
-    border-color: #c8c0f5;
-    box-shadow: 0 18px 48px rgb(15 23 42 / 13%);
-    transform: translateY(-3px);
-  }
-
-  .generation-streamer-card__header {
-    display: flex;
-    min-width: 0;
-    align-items: center;
-    gap: 14px;
-  }
-
-  .generation-streamer-card__avatar {
-    position: relative;
-    display: grid;
-    width: 64px;
-    height: 64px;
-    flex: 0 0 64px;
-    overflow: hidden;
-    place-items: center;
-    border-radius: 17px;
-    background: linear-gradient(145deg, var(--color-purple-soft), var(--color-teal-soft));
-    color: var(--color-purple);
-    font-size: 26px;
-    font-weight: 800;
-  }
-
-  .generation-streamer-card__avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .generation-streamer-card__image-credit {
-    position: absolute;
-    right: 3px;
-    bottom: 3px;
-    left: 3px;
-    overflow: hidden;
-    padding: 2px 4px;
-    border-radius: 4px;
-    background: rgb(11 16 32 / 78%);
-    color: #fff;
-    font-size: 7px;
-    font-weight: 600;
-    line-height: 1.2;
-    text-align: center;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .generation-streamer-card__identity {
-    min-width: 0;
-  }
-
-  .generation-streamer-card__identity h2 {
-    margin: 0;
-    overflow-wrap: anywhere;
-    font-size: 25px;
-    line-height: 1.18;
-  }
-
-  .generation-streamer-card__identity p {
-    margin: 6px 0 0;
-    overflow-wrap: anywhere;
-    color: var(--color-text-muted);
-    font-size: 12px;
-    font-weight: 600;
-  }
-
-  .genre-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-    margin-top: 18px;
-  }
-
-  .genre-list span {
-    padding: 5px 10px;
-    border: 1px solid #dcd6ff;
-    border-radius: 999px;
-    background: var(--color-purple-soft);
-    color: #5842bd;
-    font-size: 12px;
-    font-weight: 700;
-  }
-
-  .generation-streamer-card__facts {
-    display: grid;
-    grid-template-columns: 0.8fr 1.2fr;
-    gap: 1px;
-    margin: 20px 0 0;
-    overflow: hidden;
-    border: 1px solid var(--color-border);
-    border-radius: 13px;
-    background: var(--color-border);
-  }
-
-  .generation-streamer-card__facts div {
-    min-width: 0;
-    padding: 13px;
-    background: #fafbfe;
-  }
-
-  .generation-streamer-card__facts dt {
-    color: var(--color-text-muted);
-    font-size: 11px;
-    font-weight: 700;
-  }
-
-  .generation-streamer-card__facts dd {
-    margin: 5px 0 0;
-    overflow-wrap: anywhere;
-    font-size: 13px;
-    font-weight: 700;
-  }
-
-  .generation-streamer-card__facts div:first-child dd {
-    color: var(--color-purple);
-    font-size: 22px;
-    line-height: 1;
-  }
-
   @media (max-width: 600px) {
     .generation-hero__inner,
     .generation-content {
@@ -597,7 +379,7 @@ function formatBirthDate(birthDate: string) {
     }
 
     .generation-hero__inner {
-      padding-block: 18px 40px;
+      padding-block: 12px 28px;
     }
 
     .generation-hero__eyebrow {
@@ -616,10 +398,6 @@ function formatBirthDate(birthDate: string) {
       grid-template-columns: minmax(0, 1fr);
       gap: 14px;
     }
-
-    .generation-streamer-card {
-      padding: 20px;
-    }
   }
 
   @media (max-width: 340px) {
@@ -632,10 +410,6 @@ function formatBirthDate(birthDate: string) {
       align-items: flex-start;
       flex-direction: column;
       gap: 8px;
-    }
-
-    .generation-streamer-card__facts div {
-      padding: 11px;
     }
   }
 </style>

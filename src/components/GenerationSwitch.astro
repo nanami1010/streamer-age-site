@@ -1,0 +1,43 @@
+<div class="generation-switch" role="group" aria-label="表示する区分" data-generation-switch hidden>
+  <button type="button" aria-pressed="true" data-mode="school">同学年</button>
+  <button type="button" aria-pressed="false" data-mode="birth">生まれ年</button>
+</div>
+
+<style>
+  .generation-switch:not([hidden]) {
+    display: inline-flex;
+    padding: 4px;
+    gap: 4px;
+    margin-top: 20px;
+    border: 1px solid #46516a;
+    border-radius: 16px;
+    background: rgb(4 10 26 / 45%);
+  }
+
+  button {
+    min-height: 44px;
+    min-width: 112px;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    color: #d9e1f2;
+    cursor: pointer;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  button:hover {
+    background: rgb(255 255 255 / 10%);
+  }
+
+  button[aria-pressed="true"] {
+    background: #7ce0d2;
+    color: var(--color-navy);
+  }
+
+  button:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 2px;
+  }
+</style>
