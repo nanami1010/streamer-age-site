@@ -361,6 +361,9 @@ const { totalCount, genres, affiliations, schoolYears } = Astro.props;
       });
 
       if (canUseBrowserHistory) {
+        window.addEventListener("streamerage:ages-updated", () => {
+          if (ageSelect.value) updateResults();
+        });
         window.addEventListener("popstate", () => {
           applyUrlState();
           updateResults();
