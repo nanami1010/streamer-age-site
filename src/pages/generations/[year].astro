@@ -41,6 +41,11 @@ export const getStaticPaths = (async () => {
 const { year, streamers, earlyBirthdays, hasNextBirthYear } = Astro.props as Props;
 const generationLabel = getGenerationLabel(year);
 const range = getSchoolYearRange(year);
+const birthCount = earlyBirthdays.length + streamers.filter(s => getBirthYear(s.birthDate) === year).length;
+const earlyExamples = earlyBirthdays.slice(0, 2).map(s => s.name).join("、")
+  + (earlyBirthdays.length > 2 ? "など" : "");
+const description = `${range.label}生まれの配信者${streamers.length}人の年齢・誕生日・所属を紹介します。`
+  + (birthCount ? `${year}年生まれの配信者${birthCount}人も「生まれ年」で確認できます。` : "");
 const affiliations = getAffiliationOptions(
   streamers.map((streamer) => streamer.affiliation)
 );
@@ -48,7 +53,7 @@ const affiliations = getAffiliationOptions(
 
 <Layout
   title={`${generationLabel}の配信者一覧 | STREAMER AGE`}
-  description={`${range.label}生まれの配信者${streamers.length}人を、年齢・誕生日・所属・ジャンルとともに紹介します。`}
+  description={description}
   canonicalPath={`/generations/${year}/`}
 >
   <main class="generation-page">
@@ -60,7 +65,9 @@ const affiliations = getAffiliationOptions(
         <GenerationSwitch />
         <p class="generation-hero__range" aria-live="polite">{range.label}生まれ</p>
         <p class="generation-hero__note">
-          生年月日を基準にした一般的な日本の学年区分です。実際に同じ学校へ通っていたことを示すものではありません。
+          {earlyBirthdays.length
+            ? `${year}年の早生まれ（${earlyExamples}）は${year - 1}年度に入ります。1月〜12月で探すときは「生まれ年」を選んでください。`
+            : "生年月日を基準にした日本の学年区分です。同じ学校に通っていたことを示すものではありません。"}
         </p>
       </div>
     </section>
@@ -92,6 +99,15 @@ const affiliations = getAffiliationOptions(
             <option value={affiliation}>{affiliation}</option>
           ))}
         </select>
+        <label class="device-filter" hidden>
+          <input
+            type="checkbox"
+            autocomplete="off"
+            aria-controls={`generation-${year}-streamer-list`}
+            data-generation-devices
+          />
+          使用デバイス掲載あり
+        </label>
       </div>
 
       <div
@@ -124,6 +140,8 @@ const affiliations = getAffiliationOptions(
   const back = document.querySelector<HTMLAnchorElement>(".generation-hero .back-link")!;
   const school = { heading: heading.textContent, range: range.textContent, note: note.textContent };
   const select = root.querySelector<HTMLSelectElement>("[data-generation-affiliation-filter]")!;
+  const devices = root.querySelector<HTMLInputElement>("[data-generation-devices]")!;
+  const deviceFilter = root.querySelector<HTMLElement>(".device-filter")!;
   const count = root.querySelector<HTMLElement>("[data-generation-count]")!;
   const empty = root.querySelector<HTMLElement>("[data-generation-empty]")!;
   const grid = root.querySelector<HTMLElement>(".generation-streamer-grid")!;
@@ -133,6 +151,7 @@ const affiliations = getAffiliationOptions(
     return Array.from(container.querySelectorAll<HTMLElement>("[data-generation-streamer]"), element => ({
       element,
       year: Number(element.dataset.birthYear),
+      hasDevices: Boolean(element.querySelector(".device-shortcut")),
       affiliation: element.dataset.affiliation ?? null
     }));
   }
@@ -142,8 +161,9 @@ const affiliations = getAffiliationOptions(
 
   function filterCards() {
     let visible = 0;
-    for (const { element, affiliation } of cards) {
-      element.hidden = !matchesAffiliation(getAffiliationOrganizations(affiliation), select.value);
+    for (const { element, affiliation, hasDevices } of cards) {
+      element.hidden = (devices.checked && !hasDevices)
+        || !matchesAffiliation(getAffiliationOrganizations(affiliation), select.value);
       if (!element.hidden) visible++;
     }
     count.textContent = String(visible);
@@ -154,13 +174,18 @@ const affiliations = getAffiliationOptions(
     const url = new URL(location.href);
     if (select.value) url.searchParams.set("affiliation", select.value);
     else url.searchParams.delete("affiliation");
+    if (devices.checked) url.searchParams.set("devices", "1");
+    else url.searchParams.delete("devices");
     return url;
   }
 
-  select.addEventListener("change", () => {
+  function changeFilter() {
     history.pushState(null, "", filterUrl());
     filterCards();
-  });
+  }
+
+  select.addEventListener("change", changeFilter);
+  devices.addEventListener("change", changeFilter);
 
   initGenerationView(`#birth-${year}`, (birth) => {
     const target = location.hash === nextHash ? year + 1 : year;
@@ -175,7 +200,10 @@ const affiliations = getAffiliationOptions(
     updateDisplayedAges(grid);
 
     const options = getAffiliationOptions(cards.map(card => card.affiliation));
-    const requested = new URLSearchParams(location.search).get("affiliation") ?? "";
+    const params = new URLSearchParams(location.search);
+    const requested = params.get("affiliation") ?? "";
+    deviceFilter.hidden = !cards.some(card => card.hasDevices);
+    devices.checked = !deviceFilter.hidden && params.get("devices") === "1";
     select.replaceChildren(new Option("すべての所属", ""), ...options.map(name => new Option(name, name)));
     select.value = normalizeAffiliationFilterValue(requested, options);
     select.disabled = !options.length;
@@ -273,6 +301,7 @@ const affiliations = getAffiliationOptions(
   }
 
   .generation-hero__note {
+    overflow-wrap: anywhere;
     max-width: 760px;
     margin: 14px 0 0;
     color: var(--color-text-on-dark-muted);
@@ -320,9 +349,9 @@ const affiliations = getAffiliationOptions(
 
   .generation-filter {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    max-width: 420px;
+    max-width: 640px;
     gap: 14px;
     margin-bottom: 24px;
     padding: 12px 16px;
@@ -336,6 +365,26 @@ const affiliations = getAffiliationOptions(
     color: #475569;
     font-size: 13px;
     font-weight: 700;
+  }
+
+  .generation-filter:has(.device-filter[hidden]) {
+    max-width: 420px;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .device-filter:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  .device-filter input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--color-teal);
   }
 
   .generation-filter select {
@@ -370,6 +419,18 @@ const affiliations = getAffiliationOptions(
     background: var(--color-surface);
     color: var(--color-text-muted);
     text-align: center;
+  }
+
+  @media (max-width: 640px) {
+    .generation-filter {
+      grid-template-columns: auto minmax(0, 1fr);
+      row-gap: 4px;
+      padding-block: 10px;
+    }
+
+    .device-filter {
+      grid-column: 1 / -1;
+    }
   }
 
   @media (max-width: 600px) {

@@ -210,7 +210,7 @@ test("登録者が存在しない年度ページは生成しない", async ({ re
 });
 
 test("年度ページのSEOメタ情報と検索掲載設定が一致する", async ({ page }) => {
-  for (const { year } of generations) {
+  for (const { year, members } of generations) {
     await page.goto(`/generations/${year}/`);
     const expectedUrl = `https://streamerage.jp/generations/${year}/`;
 
@@ -219,8 +219,12 @@ test("年度ページのSEOメタ情報と検索掲載設定が一致する", as
     );
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
       "content",
-      new RegExp(`${year}年4月2日`)
+      new RegExp(`${year}年4月2日.*配信者${members.length}人`)
     );
+    const count = bornIn(year).length;
+    const description = await page.locator('meta[name="description"]').getAttribute("content");
+    if (count) expect(description).toContain(`${year}年生まれの配信者${count}人`);
+    else expect(description).not.toContain("「生まれ年」");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
       expectedUrl
@@ -321,6 +325,61 @@ test("同じ人数でも早生まれが入れ替わり、所属・戻る・進�
   await expect(page.locator('[data-birth-year="1996"]')).toBeVisible();
   await page.locator('[data-birth-year="1996"]').click();
   await expect(page.locator("#generation-heading")).toHaveText("1996年生まれの配信者");
+});
+
+test("学年と暦年の違いを早生まれの例で説明し、両方の人数を検索用の説明に載せる", async ({ page }) => {
+  await page.goto("/generations/1996/");
+  const note = page.locator(".generation-hero__note");
+  await expect(note).toContainText("1996年の早生まれ（Zerost、ボドカ）は1995年度");
+  await page.getByRole("button", { name: "生まれ年", exact: true }).click();
+  await expect(note).toContainText("早生まれを含め");
+  await expect(note).not.toContainText("1995年度");
+  await page.goBack();
+  await expect(note).toContainText("Zerost、ボドカ");
+});
+
+test("機材掲載の絞り込みが所属・区分・履歴と連動し、広告の有無で除外しない", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 810 });
+  await page.goto("/generations/1996/?preview=1");
+  const devices = page.getByRole("checkbox", { name: "使用デバイス掲載あり" });
+  const names = page.locator("[data-generation-streamer]:visible h2");
+  const affiliation = page.locator("[data-generation-affiliation-filter]");
+  await devices.check();
+  await expect(names).toHaveText(["鈴木ノリアキ"]);
+  await expect(page).toHaveURL(/1996\/\?preview=1&devices=1$/);
+  await page.getByRole("button", { name: "生まれ年", exact: true }).click();
+  await expect(names).toHaveText(["ボドカ", "鈴木ノリアキ"]);
+  await expect(page.locator("[data-generation-count]")).toHaveText("2");
+  await affiliation.selectOption("RIDDLE");
+  await expect(names).toHaveText(["ボドカ"]);
+  await page.reload();
+  await expect(devices).toBeChecked();
+  await expect(names).toHaveText(["ボドカ"]);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://streamerage.jp/generations/1996/");
+  await devices.uncheck();
+  await expect(page).not.toHaveURL(/devices=/);
+  await page.goBack();
+  await expect(devices).toBeChecked();
+  await page.goForward();
+  await expect(devices).not.toBeChecked();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByRole("link", { name: /ボドカの使用デバイス/ }).click();
+  await expect(page).toHaveURL(/\/streamers\/vodka\/#devices$/);
+  await expect(page.locator("#devices h2")).toBeInViewport();
+});
+
+test("掲載者がいない区分では機材条件を解除し、戻ると復元する", async ({ page }) => {
+  await page.goto("/generations/2003/?devices=1#birth-2003");
+  const devices = page.locator("[data-generation-devices]");
+  await expect(devices).toBeChecked();
+  await expect(page.locator("[data-generation-streamer]:visible h2")).toHaveText(["makiba"]);
+  await page.getByRole("button", { name: "同学年", exact: true }).click();
+  await expect(devices).toBeHidden();
+  await expect(page).toHaveURL(/\/generations\/2003\/$/);
+  await expect(page.locator("[data-generation-count]")).toHaveText("4");
+  await page.goBack();
+  await expect(devices).toBeChecked();
+  await expect(page.locator("[data-generation-count]")).toHaveText("1");
 });
 
 test("登録がない生まれ年は0件を明示し、同学年に戻せる", async ({ page }) => {
