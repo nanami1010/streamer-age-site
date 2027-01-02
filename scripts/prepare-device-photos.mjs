@@ -26,6 +26,11 @@ export const photos = [
     hash: "b950843115d55820a6a3112ee9028c810190574caaab876f2c0073d503da9a93"
   },
   {
+    id: "benq-zowie-xl2586x-plus",
+    url: "https://thumbnail.image.rakuten.co.jp/@0_mall/shoptsukumo/cabinet/pc20/0406622057017_1.jpg?_ex=240x240",
+    hash: "85ab0f18b4fddd45f08ff8a92997d4c8a213ea9f4326873fcfb87d1fb0e63d3b"
+  },
+  {
     id: "logicool-pro-x2-superstrike",
     url: "https://thumbnail.image.rakuten.co.jp/@0_mall/logicool/cabinet/white/g-ppd-004wl-strk.jpg?_ex=240x240",
     hash: "1ff166982d2688767dbd6b3d2bce3a7bee824d95220739e71f2f4a6542b893cd"

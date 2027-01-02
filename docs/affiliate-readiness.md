@@ -1,5 +1,14 @@
 # STREAMER AGE アフィリエイト掲載記録と導入前監査
 
+## 2027年1月2日　BenQ ZOWIE XL2586X+
+
+[makibaの公開コマンド](https://nightbot.tv/t/makiba7/commands)で `!monitor` に「ZOWIE XL2586X+ 600hz」とあることを再確認した。コマンド更新日は2026年1月25日。本人が現在使用しているかは未確認。
+
+- [メーカー公式](https://zowie.benq.com/ja-jp/monitor/xl2586x-plus.html)で24.1型・フルHD・600HzのXL2586X+を確認した。LazのXL2566X+や、末尾に「+」が付かないXL2586Xとは別製品。
+- [楽天市場のツクモ](https://item.rakuten.co.jp/shoptsukumo/6622057019/)はメーカー型番がXL2586X+。リンク先の店舗コードは `shoptsukumo`、URLの商品識別子は `6622057019`。商品ページの表示番号 `0406622057017` とは区別する。[楽天のガイドライン](https://affiliate.rakuten.co.jp/guideline/rule/)に沿い、テキストのみの発行コードの表示文を商品名と購入先に変更した。リンク作成画面の1枚目を240pxで取得し、加工せず同じカードに表示する。
+- [Amazon.co.jp](https://www.amazon.co.jp/dp/B0DW47NBFH)では24.1型・600Hzの単品を選択し、公式ツールバーから取得した完全なリンクを使用する。
+- デバイス一覧とmakibaのプロフィールに掲載。対象は計13製品、楽天12件、Amazon 11件。14ページに延べ51か所。
+
 ## 2026年12月31日　Shure SM7B
 
 [まざー3の公開コマンド](https://nightbot.tv/t/mother3rd/commands)の `!mic` に掲載された[SM7B](https://www.shure.com/ja-JP/products/microphones/sm7b)を対象とする。更新日は2022年11月17日。現在の使用や本人の推薦を示すものではない。

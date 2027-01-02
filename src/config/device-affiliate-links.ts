@@ -59,6 +59,13 @@ export const DEVICE_AFFILIATE_LINKS: DeviceAffiliateLinksByProduct = Object.free
     },
     rakuten: '<a href="https://hb.afl.rakuten.co.jp/ichiba/5b8408a3.d480770d.5b8408a4.e92addb2/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbenq-directshop%2Fmonitor-xl2566xplus%2F&link_type=text&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJ0ZXh0Iiwic2l6ZSI6IjI0MHgyNDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MCwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9" target="_blank" rel="nofollow sponsored noopener" style="word-wrap:break-word;">XL2566X+を楽天市場で見る</a>'
   },
+  "benq-zowie-xl2586x-plus": {
+    amazon: {
+      url: "https://www.amazon.co.jp/dp/B0DW47NBFH?th=1&linkCode=ll2&tag=streamerage-22&linkId=f223a7233bb6bc5e47fda5575385879e&ref_=as_li_ss_tl",
+      issuedBy: "associates-toolbar"
+    },
+    rakuten: '<a href="https://hb.afl.rakuten.co.jp/ichiba/5bcde6b2.a9c42b7a.5bcde6b3.ac9e8602/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fshoptsukumo%2F6622057019%2F&link_type=text&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJ0ZXh0Iiwic2l6ZSI6IjI0MHgyNDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MCwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9" target="_blank" rel="nofollow sponsored noopener" style="word-wrap:break-word;">XL2586X+を楽天市場で見る</a>'
+  },
   "logicool-pro-x2-superstrike": {
     amazon: {
       url: "https://www.amazon.co.jp/dp/B0GGWQ7HZ2?th=1&linkCode=ll2&tag=streamerage-22&linkId=f1a5f75f6df7780eb25cf48f311089d7&ref_=as_li_ss_tl",
@@ -160,6 +167,7 @@ const rakutenShops: Partial<Record<DeviceProductId, string>> = {
   "razer-viper-v3-pro-faker-edition": "biccamera",
   "audio-technica-at2035": "mikidj",
   "benq-zowie-xl2566x-plus": "benq-directshop",
+  "benq-zowie-xl2586x-plus": "shoptsukumo",
   "logicool-pro-x2-superstrike": "logicool",
   "sony-inzone-buds-wf-g700n": "akindo",
   "sony-inzone-m10s-ii-sdm-27q102": "tanaka-denki",

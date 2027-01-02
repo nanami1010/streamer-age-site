@@ -329,7 +329,11 @@ export const DEVICE_PRODUCTS = Object.freeze([
     modelNumber: "XL2566K",
     asin: "B0BJKGR3LQ"
   }),
-  defineProduct("benq-zowie-xl2586x-plus", "モニター", "BenQ ZOWIE", "XL2586X+"),
+  defineProduct("benq-zowie-xl2586x-plus", "モニター", "BenQ ZOWIE", "XL2586X+", "confirmed", {
+    modelNumber: "XL2586X+",
+    asin: "B0DW47NBFH",
+    rakutenProductCode: "6622057019"
+  }),
   defineProduct("benq-zowie-xl2546k", "モニター", "BenQ ZOWIE", "XL2546K"),
   defineProduct("asus-rog-pg259qws-ace", "モニター", "ASUS ROG", "Swift OLED PG259QWS Ace"),
   defineProduct("shure-sm7b", "マイク", "Shure", "SM7B", "confirmed", {
